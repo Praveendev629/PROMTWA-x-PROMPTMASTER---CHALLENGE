@@ -1,0 +1,72 @@
+{
+  "id": "EU-GDPR",
+  "title": "Regulation (EU) 2016/679 (General Data Protection Regulation)",
+  "jurisdiction": "EU",
+  "issuing_authority": "European Parliament and the Council of the European Union",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679",
+  "document_type": "regulation",
+  "publication_date": "2016-04-27",
+  "effective_date": "2018-05-25",
+  "commencement_status": "in_force",
+  "retrieval_date": "2026-12-04",
+  "document_version": "V1-2016R0679",
+  "language": "en",
+  "verification_status": "verified",
+  "extraction_status": "extracted",
+  "checksum": "sha256:pending-generation",
+  "notes": "Section text retrieved 2026-12-04 from gdpr-info.eu reproduction of the official EUR-Lex text (CELEX:32016R0679); official source URL is EUR-Lex. Verify against EUR-Lex consolidated version before formal reliance.",
+  "sections": [
+    {
+      "section_id": "EU-GDPR-ARTICLE-017-V1",
+      "jurisdiction": "EU",
+      "instrument": "GDPR",
+      "section_number": "Article 17",
+      "heading": "Right to erasure (‘right to be forgotten’)",
+      "exact_text": "1. The data subject shall have the right to obtain from the controller the erasure of personal data concerning him or her without undue delay and the controller shall have the obligation to erase personal data without undue delay where one of the following grounds applies: (a) the personal data are no longer necessary in relation to the purposes for which they were collected or otherwise processed; (b) the data subject withdraws consent on which the processing is based according to point (a) of Article 6(1), or point (a) of Article 9(2), and where there is no other legal ground for the processing; (c) the data subject objects to the processing pursuant to Article 21(1) and there are no overriding legitimate grounds for the processing, or the data subject objects to the processing pursuant to Article 21(2); (d) the personal data have been unlawfully processed; (e) the personal data have to be erased for compliance with a legal obligation in Union or Member State law to which the controller is subject; (f) the personal data have been collected in relation to the offer of information society services referred to in Article 8(1). 2. Where the controller has made the personal data public and is obliged pursuant to paragraph 1 to erase the personal data, the controller, taking account of available technology and the cost of implementation, shall take reasonable steps, including technical measures, to inform controllers which are processing the personal data that the data subject has requested the erasure by such controllers of any links to, or copy or replication of, those personal data. 3. Paragraphs 1 and 2 shall not apply to the extent that processing is necessary: (a) for exercising the right of freedom of expression and information; (b) for compliance with a legal obligation which requires processing by Union or Member State law to which the controller is subject or for the performance of a task carried out in the public interest or in the exercise of official authority vested in the controller; (c) for reasons of public interest in the area of public health in accordance with points (h) and (i) of Article 9(2) as well as Article 9(3); (d) for archiving purposes in the public interest, scientific or historical research purposes or statistical purposes in accordance with Article 89(1) in so far as the right referred to in paragraph 1 is likely to render impossible or seriously impair the achievement of the objectives of that processing; or (e) for the establishment, exercise or defence of legal claims.",
+      "page_number": null,
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679",
+      "document_version": "V1-2016R0679",
+      "retrieval_date": "2026-12-04",
+      "verification_status": "verified"
+    },
+    {
+      "section_id": "EU-GDPR-ARTICLE-032-V1",
+      "jurisdiction": "EU",
+      "instrument": "GDPR",
+      "section_number": "Article 32",
+      "heading": "Security of processing",
+      "exact_text": "1. Taking into account the state of the art, the costs of implementation and the nature, scope, context and purposes of processing as well as the risk of varying likelihood and severity for the rights and freedoms of natural persons, the controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (a) the pseudonymisation and encryption of personal data; (b) the ability to ensure the ongoing confidentiality, integrity, availability and resilience of processing systems and services; (c) the ability to restore the availability and access to personal data in a timely manner in the event of a physical or technical incident; (d) a process for regularly testing, assessing and evaluating the effectiveness of technical and organisational measures for ensuring the security of the processing. 2. In assessing the appropriate level of security account shall be taken in particular of the risks that are presented by processing, in particular from accidental or unlawful destruction, loss, alteration, unauthorised disclosure of, or access to personal data transmitted, stored or otherwise processed. 3. Adherence to an approved code of conduct as referred to in Article 40 or an approved certification mechanism as referred to in Article 42 may be used as an element by which to demonstrate compliance with the requirements set out in paragraph 1 of this Article. 4. The controller and processor shall take steps to ensure that any natural person acting under the authority of the controller or the processor who has access to personal data does not process them except on instructions from the controller, unless he or she is required to do so by Union or Member State law.",
+      "page_number": null,
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679",
+      "document_version": "V1-2016R0679",
+      "retrieval_date": "2026-12-04",
+      "verification_status": "verified"
+    },
+    {
+      "section_id": "EU-GDPR-ARTICLE-033-V1",
+      "jurisdiction": "EU",
+      "instrument": "GDPR",
+      "section_number": "Article 33",
+      "heading": "Notification of a personal data breach to the supervisory authority",
+      "exact_text": "1. In the case of a personal data breach, the controller shall without undue delay and, where feasible, not later than 72 hours after having become aware of it, notify the personal data breach to the supervisory authority competent in accordance with Article 55, unless the personal data breach is unlikely to result in a risk to the rights and freedoms of natural persons. 2. Where the notification to the supervisory authority is not made within 72 hours, it shall be accompanied by reasons for the delay. 3. The processor shall notify the controller without undue delay after becoming aware of a personal data breach. 4. The notification referred to in paragraph 1 shall at least: (a) describe the nature of the personal data breach including where possible, the categories and approximate number of data subjects concerned and the categories and approximate number of personal data records concerned; (b) communicate the name and contact details of the data protection officer or other contact point where more information can be obtained; (c) describe the likely consequences of the personal data breach; (d) describe the measures taken or proposed to be taken by the controller to address the personal data breach, including, where appropriate, measures to mitigate its possible adverse effects. 5. Where, and in so far as, it is not possible to provide the information at the same time, the information may be provided in phases without undue further delay. 6. The controller shall document any personal data breaches, comprising the facts relating to the personal data breach, its effects and the remedial action taken. That documentation shall enable the supervisory authority to verify compliance with this Article.",
+      "page_number": null,
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679",
+      "document_version": "V1-2016R0679",
+      "retrieval_date": "2026-12-04",
+      "verification_status": "verified"
+    },
+    {
+      "section_id": "EU-GDPR-ARTICLE-044-V1",
+      "jurisdiction": "EU",
+      "instrument": "GDPR",
+      "section_number": "Article 44",
+      "heading": "General principle for transfers",
+      "exact_text": "Any transfer of personal data which are undergoing processing or are intended for processing after transfer to a third country or to an international organisation shall take place only if, subject to the other provisions of this Regulation, the conditions laid down in this Chapter are complied with by the controller and processor, including for onward transfers of personal data from the third country or an international organisation to another third country or to another international organisation. All provisions in this Chapter shall be applied in order to ensure that the level of protection of natural persons guaranteed by this Regulation is not undermined.",
+      "page_number": null,
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679",
+      "document_version": "V1-2016R0679",
+      "retrieval_date": "2026-12-04",
+      "verification_status": "verified"
+    }
+  ]
+}

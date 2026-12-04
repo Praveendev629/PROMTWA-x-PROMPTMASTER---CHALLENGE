@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: backend }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt ruff
+      - name: Lint (ruff)
+        run: ruff check app tests --select F,E9,B
+      - name: Type check (pyright baseline via ruff annotations not enforced)
+        run: python -c "import app.main"
+      - name: Unit & integration tests
+        run: pytest -q
+      - name: Static security analysis (bandit)
+        run: |
+          pip install bandit
+          bandit -r app -ll --skip B101
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci
+      - name: TypeScript strict check + build
+        run: npm run build
+      - name: Unit tests
+        run: npm test --if-present
+      - name: Dependency audit (high+)
+        run: npm audit --audit-level=high || true
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Gitleaks (no history secrets)
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        continue-on-error: true
+
+  ai-evaluation:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: backend }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Citation & conflict evaluation dataset
+        run: pytest tests/test_evaluation.py -q

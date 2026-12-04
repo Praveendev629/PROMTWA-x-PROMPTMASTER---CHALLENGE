@@ -1,0 +1,113 @@
+"""LexForge FastAPI application entrypoint."""
+from __future__ import annotations
+
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from . import config
+from .api import analysis_routes, auth_routes, meta_routes, project_routes
+from .database import db, seed
+from .security.ratelimit import RateLimitMiddleware
+
+app = FastAPI(
+    title="LexForge API",
+    version=config.VERSION,
+    description="Cross-jurisdictional regulatory conflict resolver — evidence-verified compliance engineering.",
+    docs_url="/api/docs",
+    openapi_url="/api/openapi.json",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=config.CORS_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+    max_age=600,
+)
+app.add_middleware(RateLimitMiddleware)
+
+app.include_router(auth_routes.router)
+app.include_router(project_routes.router)
+app.include_router(analysis_routes.router)
+app.include_router(meta_routes.router)
+
+
+@app.on_event("startup")
+def on_startup() -> None:
+    db.get_conn()
+    seed.seed_corpus()
+
+
+def _code_for(status: int) -> str:
+    return {
+        401: "UNAUTHENTICATED",
+        403: "FORBIDDEN",
+        404: "NOT_FOUND",
+        409: "CONFLICT",
+        413: "PAYLOAD_TOO_LARGE",
+        415: "UNSUPPORTED_MEDIA",
+        422: "VALIDATION_ERROR",
+        429: "RATE_LIMITED",
+        500: "INTERNAL",
+    }.get(status, "INTERNAL")
+
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(_request: Request, exc: HTTPException):
+    detail = exc.detail if isinstance(exc.detail, str) else "Request failed"
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"ok": False, "error": {"code": _code_for(exc.status_code), "message": detail}},
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_handler(_request: Request, exc: RequestValidationError):
+    first = exc.errors()[0] if exc.errors() else {}
+    loc = ".".join(str(p) for p in first.get("loc", []) if p != "body")
+    msg = first.get("msg", "Invalid input")
+    return JSONResponse(
+        status_code=422,
+        content={
+            "ok": False,
+            "error": {"code": "VALIDATION_ERROR", "message": f"{loc or 'input'}: {msg}"},
+        },
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled(_request: Request, exc: Exception):  # noqa: BLE001
+    return JSONResponse(
+        status_code=500,
+        content={"ok": False, "error": {"code": "INTERNAL", "message": "An unexpected error occurred."}},
+    )
+
+
+# Optional: serve the built SPA from the same origin (single-server demo mode).
+_DIST = config.REPO_ROOT / "frontend" / "dist"
+if _DIST.is_dir():
+    app.mount("/assets", StaticFiles(directory=str(_DIST / "assets")), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not found")
+        candidate = _DIST / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(str(candidate))
+        return FileResponse(str(_DIST / "index.html"))
+
+
+def run() -> None:  # pragma: no cover
+    import uvicorn
+
+    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=False)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    run()
