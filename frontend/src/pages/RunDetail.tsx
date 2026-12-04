@@ -125,11 +125,11 @@ export default function RunDetail() {
 
   const running = run.status !== 'completed' && run.status !== 'failed';
 
-  const tabs: { key: Tab; label: string; icon: typeof Bot }[] = [
-    { key: 'evidence', label: 'Evidence', icon: ScrollText },
-    { key: 'obligations', label: 'Obligations', icon: ClipboardList },
-    { key: 'claims', label: 'Claims', icon: BadgeCheck },
-    { key: 'conflicts', label: 'Conflict Matrix', icon: LayoutGrid },
+  const tabs: { key: Tab; label: string; icon: typeof Bot; count?: number }[] = [
+    { key: 'evidence', label: 'Evidence', icon: ScrollText, count: run.evidence?.length ?? 0 },
+    { key: 'obligations', label: 'Obligations', icon: ClipboardList, count: run.obligations?.length ?? 0 },
+    { key: 'claims', label: 'Claims', icon: BadgeCheck, count: run.claims?.length ?? 0 },
+    { key: 'conflicts', label: 'Conflict Matrix', icon: LayoutGrid, count: run.conflicts?.length ?? 0 },
     { key: 'architecture', label: 'Architecture', icon: GitBranch },
     { key: 'amendments', label: 'Amendments', icon: FlaskConical },
     { key: 'report', label: 'Report', icon: FileBarChart },
@@ -137,47 +137,72 @@ export default function RunDetail() {
 
   return (
     <div>
-      <div className="row" style={{ marginBottom: 6 }}>
-        <Link to={`/projects/${run.project_id}`} className="small row" style={{ gap: 5 }}>
-          <ArrowLeft size={14} aria-hidden="true" /> Workspace
+      <div className="breadcrumb">
+        <Link to={`/projects/${run.project_id}`} className="row" style={{ gap: 5 }}>
+          <ArrowLeft size={13} aria-hidden="true" /> Workspace
         </Link>
+        <span>/</span>
+        <span className="mono">{run.id}</span>
       </div>
 
-      <div className="row-between" style={{ marginBottom: 14 }}>
+      <div className="page-head">
         <div>
-          <div className="row" style={{ gap: 10, marginBottom: 4 }}>
+          <div className="row" style={{ gap: 10, marginBottom: 6 }}>
             <h2 style={{ margin: 0 }}>Analysis run</h2>
             <StatusBadge value={run.status} />
-            <span className="badge badge-grey">{run.jurisdictions.join(', ')}</span>
+            <span className="badge badge-violet">{run.jurisdictions.join(' · ')}</span>
           </div>
-          <p className="muted small" style={{ margin: 0, maxWidth: 780 }}>
+          <p className="muted small" style={{ margin: 0, maxWidth: 820 }}>
             {run.feature_description}
           </p>
         </div>
-        <div className="row" style={{ gap: 10, fontSize: 12.5, color: 'var(--text-faint)' }}>
-          <span>{run.conflict_count} conflicts</span>
-          <span>{run.claim_count} claims</span>
-          <span>{run.evidence?.length ?? 0} evidence</span>
-          <span>{new Date(run.created_at).toLocaleString()}</span>
+        <div className="faint small tabular">
+          {new Date(run.created_at).toLocaleString()}
+        </div>
+      </div>
+
+      <div className="stat-grid" style={{ marginBottom: 18 }}>
+        <div className="stat">
+          <div className="stat-value">{run.evidence?.length ?? 0}</div>
+          <div className="stat-label">Statutory sections</div>
+        </div>
+        <div className="stat">
+          <div className="stat-value">{run.obligations?.length ?? 0}</div>
+          <div className="stat-label">Obligations</div>
+        </div>
+        <div className="stat">
+          <div className="stat-value">{run.claim_count}</div>
+          <div className="stat-label">Verified claims</div>
+        </div>
+        <div className="stat">
+          <div className="stat-value" style={{ color: run.conflict_count > 0 ? 'var(--red-bright)' : 'var(--green)' }}>
+            {run.conflict_count}
+          </div>
+          <div className="stat-label">Conflicts detected</div>
         </div>
       </div>
 
       {pollError ? <ErrorBanner message={pollError} onRetry={() => void fetchRun()} /> : null}
 
       {running ? (
-        <div className="panel" style={{ marginBottom: 16 }} aria-live="polite">
-          <div className="row-between" style={{ marginBottom: 10 }}>
+        <div className="panel" style={{ marginBottom: 18 }} aria-live="polite">
+          <div className="row-between" style={{ marginBottom: 12 }}>
             <div className="section-title" style={{ marginBottom: 0 }}>
               <Bot size={16} aria-hidden="true" /> Agents working…
             </div>
-            <span className="muted small">Poll {Math.min(polls, MAX_POLLS)}/{MAX_POLLS}</span>
+            <span className="muted small tabular">Poll {Math.min(polls, MAX_POLLS)}/{MAX_POLLS}</span>
           </div>
           <div className="stack" style={{ gap: 8 }}>
             {(run.agent_logs || []).map((log, i) => (
               <div className="agent-row" key={`${log.agent}-${i}`}>
                 <StatusBadge value={log.status} />
-                <div>
-                  <div className="agent-name">{log.agent}</div>
+                <div style={{ flex: 1 }}>
+                  <div className="row-between">
+                    <span className="agent-name">{log.agent}</span>
+                    {log.duration_ms !== undefined ? (
+                      <span className="mono faint">{log.duration_ms}ms</span>
+                    ) : null}
+                  </div>
                   <div className="agent-summary">{log.summary}</div>
                 </div>
               </div>
@@ -196,7 +221,7 @@ export default function RunDetail() {
       ) : null}
 
       <div className="tabs" role="tablist" aria-label="Run result sections">
-        {tabs.map(({ key, label, icon: Icon }) => (
+        {tabs.map(({ key, label, icon: Icon, count }) => (
           <button
             key={key}
             type="button"
@@ -208,6 +233,7 @@ export default function RunDetail() {
           >
             <Icon size={15} aria-hidden="true" />
             {label}
+            {count !== undefined ? <span className="tab-count">{count}</span> : null}
           </button>
         ))}
       </div>
@@ -254,21 +280,20 @@ function EvidenceTab({ run }: { run: RunDetailType }) {
   return (
     <div className="stack">
       <p className="muted small" style={{ marginTop: 0 }}>
-        {evidence.length} statutory sections retrieved and quoted verbatim. Click a section to
-        copy its identifier for the amendment simulator.
+        {evidence.length} statutory sections retrieved and quoted verbatim.
       </p>
       {evidence.map((s) => (
         <article className="card" key={s.section_id} id={`section-${s.section_id}`} tabIndex={-1}>
           <div className="row-between">
-            <h3 style={{ fontSize: 15, marginBottom: 4 }}>
+            <h3 style={{ fontSize: 15.5, marginBottom: 4 }}>
               {s.instrument} · § {s.section_number}
             </h3>
             <div className="row" style={{ gap: 8 }}>
               <span className="badge badge-blue">{s.jurisdiction}</span>
-              {s.verification_status ? <span className="badge badge-grey">{s.verification_status}</span> : null}
+              {s.verification_status ? <span className="badge badge-green">{s.verification_status}</span> : null}
             </div>
           </div>
-          {s.heading ? <p className="muted small" style={{ margin: '0 0 8px' }}>{s.heading}</p> : null}
+          {s.heading ? <p className="muted small" style={{ margin: '0 0 10px' }}>{s.heading}</p> : null}
           <blockquote className="quote-block">{s.exact_text}</blockquote>
           <div className="evidence-meta">
             {s.page_number ? <span className="badge badge-grey">Page {s.page_number}</span> : null}
@@ -281,7 +306,7 @@ function EvidenceTab({ run }: { run: RunDetailType }) {
             </span>
           </div>
           {s.source_url ? (
-            <a href={s.source_url} target="_blank" rel="noopener noreferrer">
+            <a href={s.source_url} target="_blank" rel="noopener noreferrer" className="small">
               Open official source
             </a>
           ) : null}
@@ -371,8 +396,8 @@ function ClaimsTab({ run }: { run: RunDetailType }) {
             <span className="badge badge-grey">{c.claim_type.replace(/_/g, ' ')}</span>
             <VerificationBadge value={c.verification_status} />
           </div>
-          <p style={{ marginBottom: 8, fontWeight: 550 }}>{c.claim_text}</p>
-          <div className="row" style={{ gap: 8, marginBottom: 8 }}>
+          <p style={{ marginBottom: 10, fontWeight: 600 }}>{c.claim_text}</p>
+          <div className="row" style={{ gap: 8, marginBottom: 10 }}>
             <span className="badge badge-blue">{c.jurisdiction}</span>
             <span className="muted small">
               {c.instrument} · § {c.section_number}
@@ -380,13 +405,13 @@ function ClaimsTab({ run }: { run: RunDetailType }) {
           </div>
           <blockquote className="quote-block">{c.exact_quote}</blockquote>
           {c.verification_detail ? (
-            <p className="muted small" style={{ marginTop: 8, marginBottom: 0 }}>
+            <p className="muted small" style={{ marginTop: 10, marginBottom: 0 }}>
               {c.verification_detail}
             </p>
           ) : null}
           {c.source_url ? (
             <p style={{ marginTop: 8, marginBottom: 0 }}>
-              <a href={c.source_url} target="_blank" rel="noopener noreferrer">
+              <a href={c.source_url} target="_blank" rel="noopener noreferrer" className="small">
                 Open official source
               </a>
             </p>

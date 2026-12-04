@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, apiGet, clearToken, getToken, setToken, TOKEN_KEY } from './api';
+import { ApiError, apiGet, apiPost, clearToken, getToken, resolveUrl, setToken, TOKEN_KEY } from './api';
 
 const store: Record<string, string> = {};
 vi.stubGlobal('localStorage', {
@@ -67,5 +67,25 @@ describe('apiGet envelope handling', () => {
       vi.fn().mockRejectedValue(new Error('offline')),
     );
     await expect(apiGet('/api/x')).rejects.toMatchObject({ code: 'NETWORK' });
+  });
+
+  it('maps non-JSON 404 responses to an actionable NOT_FOUND error', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+        headers: { get: () => 'text/html' },
+      }),
+    );
+    await expect(apiPost('/api/auth/register', {})).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+      status: 404,
+    });
+  });
+
+  it('resolves relative API paths cleanly', () => {
+    expect(resolveUrl('/api/auth/register')).toMatch(/\/api\/auth\/register$/);
+    expect(resolveUrl('https://example.com/api/health')).toBe('https://example.com/api/health');
   });
 });

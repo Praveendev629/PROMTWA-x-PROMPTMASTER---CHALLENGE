@@ -6,10 +6,10 @@ import {
   FileBarChart,
   Settings as SettingsIcon,
   LogOut,
-  ShieldCheck,
   Scale,
 } from 'lucide-react';
 import { clearToken } from '../services/api';
+import BrandLogo from './BrandLogo';
 
 const LAST_PROJECT_KEY = 'lexforge_last_project';
 
@@ -21,8 +21,8 @@ interface SidebarProps {
 
 const links = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/corpus', label: 'Corpus', icon: Library },
-  { to: '/reports', label: 'Reports', icon: FileBarChart },
+  { to: '/corpus', label: 'Legal Corpus', icon: Library },
+  { to: '/reports', label: 'Report Center', icon: FileBarChart },
   { to: '/settings', label: 'Settings', icon: SettingsIcon },
 ];
 
@@ -43,13 +43,13 @@ export default function Sidebar({ open, onNavigate, onLogout }: SidebarProps) {
 
   return (
     <aside className={open ? 'sidebar open' : 'sidebar'} aria-label="Primary">
-      <NavLink to="/dashboard" className="sidebar-brand" onClick={onNavigate}>
-        <ShieldCheck size={20} aria-hidden="true" />
-        LEXFORGE
+      <NavLink to="/dashboard" className="sidebar-brand" onClick={onNavigate} aria-label="LexForge dashboard">
+        <BrandLogo variant="lockup" size="sm" />
       </NavLink>
 
       <nav className="sidebar-nav">
-        {links.map(({ to, label, icon: Icon }) => (
+        <span className="sidebar-section-label">Workspace</span>
+        {links.slice(0, 1).map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -68,16 +68,41 @@ export default function Sidebar({ open, onNavigate, onLogout }: SidebarProps) {
           onClick={goProject}
         >
           <FolderKanban size={16} aria-hidden="true" />
-          Project
+          Active Project
         </button>
+
+        <span className="sidebar-section-label" style={{ marginTop: 10 }}>
+          Intelligence
+        </span>
+        {links.slice(1).map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            onClick={onNavigate}
+            className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+          >
+            <Icon size={16} aria-hidden="true" />
+            {label}
+          </NavLink>
+        ))}
       </nav>
 
       <div className="sidebar-footer">
-        <a href="/#disclaimer" onClick={onNavigate} className="row" style={{ color: 'var(--text-faint)', fontSize: 12 }}>
+        <a
+          href="/#disclaimer"
+          onClick={onNavigate}
+          className="row"
+          style={{ color: 'var(--text-dim)', fontSize: 12, gap: 7 }}
+        >
           <Scale size={13} aria-hidden="true" />
           Legal disclaimer
         </a>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={logout} style={{ justifyContent: 'flex-start' }}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={logout}
+          style={{ justifyContent: 'flex-start', paddingLeft: 6 }}
+        >
           <LogOut size={15} aria-hidden="true" />
           Log out
         </button>

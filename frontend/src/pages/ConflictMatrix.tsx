@@ -21,11 +21,11 @@ function ConflictCard({ conflict }: { conflict: Conflict }) {
     <article className="card">
       <div className="conflict-head">
         <div>
-          <div className="row" style={{ gap: 8, marginBottom: 4 }}>
+          <div className="row" style={{ gap: 8, marginBottom: 6 }}>
             <span className="mono faint">{conflict.conflict_id}</span>
             <span className="badge badge-grey">{conflict.evidence_verification_status}</span>
           </div>
-          <h3 style={{ fontSize: 15, marginBottom: 0 }}>
+          <h3 style={{ fontSize: 16, marginBottom: 0 }}>
             {conflict.regulation_a} vs {conflict.regulation_b}
           </h3>
         </div>
@@ -35,10 +35,10 @@ function ConflictCard({ conflict }: { conflict: Conflict }) {
       <div className="conflict-parts">
         <div className="conflict-part">
           <h4>Regulation A · {conflict.jurisdiction_a}</h4>
-          <p style={{ fontWeight: 600, marginBottom: 4 }}>
+          <p style={{ fontWeight: 650, marginBottom: 4 }}>
             {conflict.regulation_a} — § {conflict.section_a}
           </p>
-          <p className="muted small" style={{ marginBottom: 6 }}>
+          <p className="muted small" style={{ marginBottom: 8 }}>
             {conflict.obligation_a}
           </p>
           <blockquote className="quote-block" style={{ fontSize: 12.5 }}>
@@ -47,10 +47,10 @@ function ConflictCard({ conflict }: { conflict: Conflict }) {
         </div>
         <div className="conflict-part">
           <h4>Regulation B · {conflict.jurisdiction_b}</h4>
-          <p style={{ fontWeight: 600, marginBottom: 4 }}>
+          <p style={{ fontWeight: 650, marginBottom: 4 }}>
             {conflict.regulation_b} — § {conflict.section_b}
           </p>
-          <p className="muted small" style={{ marginBottom: 6 }}>
+          <p className="muted small" style={{ marginBottom: 8 }}>
             {conflict.obligation_b}
           </p>
           <blockquote className="quote-block" style={{ fontSize: 12.5 }}>
@@ -68,7 +68,7 @@ function ConflictCard({ conflict }: { conflict: Conflict }) {
         </p>
       </div>
 
-      <div style={{ marginTop: 8 }}>
+      <div style={{ marginTop: 10 }}>
         <h4 style={{ fontSize: 11.5, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-faint)' }}>
           Potential incompatibility
         </h4>
@@ -105,6 +105,7 @@ function ConflictCard({ conflict }: { conflict: Conflict }) {
 
 export default function ConflictMatrix({ conflicts }: { conflicts: Conflict[] | undefined }) {
   const list = conflicts || [];
+  const [filter, setFilter] = useState<string>('ALL');
 
   if (list.length === 0) {
     return (
@@ -120,19 +121,37 @@ export default function ConflictMatrix({ conflicts }: { conflicts: Conflict[] | 
     return acc;
   }, {});
 
+  const visible = filter === 'ALL' ? list : list.filter((c) => c.classification === filter);
+
   return (
     <div className="stack">
-      <div className="row" style={{ gap: 8 }}>
-        <Scale size={16} aria-hidden="true" />
-        <span className="muted small">{list.length} conflicts classified</span>
-        {Object.entries(counts).map(([k, v]) => (
-          <span key={k} className="row" style={{ gap: 5 }}>
-            <ClassificationBadge value={k} />
-            <span className="faint small">{v}</span>
-          </span>
-        ))}
+      <div className="filter-bar">
+        <div className="row" style={{ gap: 8 }}>
+          <Scale size={16} aria-hidden="true" style={{ color: 'var(--red-bright)' }} />
+          <span className="muted small tabular">{list.length} conflicts classified</span>
+        </div>
+        <div className="filter-pills" role="group" aria-label="Filter conflicts by classification">
+          <button
+            type="button"
+            className={filter === 'ALL' ? 'filter-pill active' : 'filter-pill'}
+            onClick={() => setFilter('ALL')}
+          >
+            All ({list.length})
+          </button>
+          {Object.entries(counts).map(([k, v]) => (
+            <button
+              key={k}
+              type="button"
+              className={filter === k ? 'filter-pill active' : 'filter-pill'}
+              onClick={() => setFilter(k)}
+            >
+              {k.replace(/_/g, ' ').toLowerCase()} ({v})
+            </button>
+          ))}
+        </div>
       </div>
-      {list.map((c) => (
+
+      {visible.map((c) => (
         <ConflictCard key={c.conflict_id} conflict={c} />
       ))}
     </div>

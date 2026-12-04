@@ -8,6 +8,7 @@ import {
   Play,
   ArrowLeft,
   Scale,
+  Sparkles,
 } from 'lucide-react';
 import { apiGet, apiPost, apiUpload } from '../services/api';
 import type { CorpusDocument, LegalSection, Project, RunSummary } from '../types/api';
@@ -25,6 +26,9 @@ const JURISDICTIONS = [
   { code: 'EU', label: 'European Union (EU)' },
   { code: 'US-CA', label: 'United States — California (US-CA)' },
 ];
+
+const DEMO_FEATURE =
+  'International banking platform storing customer KYC and transaction logs in a regional data center in India while overseas EU security auditors require remote real-time access and 24-month audit retention.';
 
 export default function Workspace() {
   const { id = '' } = useParams();
@@ -94,37 +98,44 @@ export default function Workspace() {
     );
   }
 
-  const tabs: { key: Tab; label: string; icon: typeof Info }[] = [
+  const tabs: { key: Tab; label: string; icon: typeof Info; count?: number }[] = [
     { key: 'overview', label: 'Overview', icon: Info },
-    { key: 'documents', label: 'Documents', icon: FileText },
+    { key: 'documents', label: 'Documents', icon: FileText, count: documents?.length ?? project.document_count },
     { key: 'analyze', label: 'Analyze', icon: FlaskConical },
-    { key: 'runs', label: 'Runs', icon: History },
+    { key: 'runs', label: 'Runs', icon: History, count: runs?.length ?? project.run_count },
   ];
 
   return (
     <div>
-      <div className="row" style={{ marginBottom: 6 }}>
-        <Link to="/dashboard" className="small row" style={{ gap: 5 }}>
-          <ArrowLeft size={14} aria-hidden="true" /> Projects
+      <div className="breadcrumb">
+        <Link to="/dashboard" className="row" style={{ gap: 5 }}>
+          <ArrowLeft size={13} aria-hidden="true" /> Projects
         </Link>
+        <span>/</span>
+        <span>{project.name}</span>
       </div>
-      <div className="row-between" style={{ marginBottom: 16 }}>
+
+      <div className="page-head">
         <div>
-          <h2 style={{ marginBottom: 4 }}>{project.name}</h2>
+          <h2>{project.name}</h2>
           <p className="muted small" style={{ margin: 0, maxWidth: 720 }}>
             {project.description}
           </p>
         </div>
-        <div className="row" style={{ gap: 10 }}>
-          <span className="badge badge-grey">{project.document_count} documents</span>
-          <span className="badge badge-grey">{project.run_count} runs</span>
+        <div className="row" style={{ gap: 8 }}>
+          <span className="badge badge-grey tabular">{project.document_count} documents</span>
+          <span className="badge badge-violet tabular">{project.run_count} runs</span>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab('analyze')}>
+            <FlaskConical size={14} aria-hidden="true" />
+            New Analysis
+          </button>
         </div>
       </div>
 
       {error ? <ErrorBanner message={error} onRetry={() => void loadAll()} /> : null}
 
       <div className="tabs" role="tablist" aria-label="Workspace sections">
-        {tabs.map(({ key, label, icon: Icon }) => (
+        {tabs.map(({ key, label, icon: Icon, count }) => (
           <button
             key={key}
             type="button"
@@ -135,12 +146,13 @@ export default function Workspace() {
           >
             <Icon size={15} aria-hidden="true" />
             {label}
+            {count !== undefined ? <span className="tab-count">{count}</span> : null}
           </button>
         ))}
       </div>
 
       <div role="tabpanel">
-        {tab === 'overview' ? <OverviewTab project={project} runs={runs} /> : null}
+        {tab === 'overview' ? <OverviewTab project={project} runs={runs} onStartAnalyze={() => setTab('analyze')} /> : null}
         {tab === 'documents' ? (
           <DocumentsTab
             documents={documents}
@@ -226,7 +238,15 @@ function SectionCard({ section }: { section: LegalSection }) {
   );
 }
 
-function OverviewTab({ project, runs }: { project: Project; runs: RunSummary[] | null }) {
+function OverviewTab({
+  project,
+  runs,
+  onStartAnalyze,
+}: {
+  project: Project;
+  runs: RunSummary[] | null;
+  onStartAnalyze: () => void;
+}) {
   const completed = runs?.filter((r) => r.status === 'completed').length ?? 0;
   return (
     <div className="stack">
@@ -244,7 +264,7 @@ function OverviewTab({ project, runs }: { project: Project; runs: RunSummary[] |
           <div className="stat-label">Completed</div>
         </div>
         <div className="stat">
-          <div className="stat-value">
+          <div className="stat-value" style={{ fontSize: 18 }}>
             {project.created_at ? new Date(project.created_at).toLocaleDateString() : '—'}
           </div>
           <div className="stat-label">Created</div>
@@ -252,29 +272,32 @@ function OverviewTab({ project, runs }: { project: Project; runs: RunSummary[] |
       </div>
 
       <div className="panel">
-        <div className="section-title">
-          <Info size={16} aria-hidden="true" /> Project details
+        <div className="row-between" style={{ marginBottom: 12 }}>
+          <div className="section-title" style={{ marginBottom: 0 }}>
+            <Info size={16} aria-hidden="true" /> Project details
+          </div>
+          <button type="button" className="btn btn-sm btn-primary" onClick={onStartAnalyze}>
+            <Play size={13} aria-hidden="true" /> Run analysis
+          </button>
         </div>
-        <table className="data" style={{ minWidth: 0 }}>
-          <tbody>
-            <tr>
-              <th scope="row" style={{ width: 180 }}>Name</th>
-              <td>{project.name}</td>
-            </tr>
-            <tr>
-              <th scope="row">Description</th>
-              <td>{project.description}</td>
-            </tr>
-            <tr>
-              <th scope="row">Project ID</th>
-              <td className="mono">{project.id}</td>
-            </tr>
-            <tr>
-              <th scope="row">Created</th>
-              <td>{project.created_at ? new Date(project.created_at).toLocaleString() : '—'}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div className="kv-list">
+          <div className="kv-row">
+            <span className="kv-key">Name</span>
+            <span className="kv-val">{project.name}</span>
+          </div>
+          <div className="kv-row">
+            <span className="kv-key">Description</span>
+            <span className="kv-val">{project.description}</span>
+          </div>
+          <div className="kv-row">
+            <span className="kv-key">Project ID</span>
+            <span className="kv-val mono">{project.id}</span>
+          </div>
+          <div className="kv-row">
+            <span className="kv-key">Created</span>
+            <span className="kv-val tabular">{project.created_at ? new Date(project.created_at).toLocaleString() : '—'}</span>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -327,7 +350,7 @@ function DocumentsTab({
                   <td>{d.title}</td>
                   <td>{d.jurisdiction || '—'}</td>
                   <td>{d.issuing_authority || '—'}</td>
-                  <td>{d.section_count ?? d.sections?.length ?? '—'}</td>
+                  <td className="tabular">{d.section_count ?? d.sections?.length ?? '—'}</td>
                   <td>
                     <button
                       type="button"
@@ -362,7 +385,7 @@ function AnalyzeTab({
   onRunStarted: (runId: string) => void;
 }) {
   const [description, setDescription] = useState('');
-  const [jurisdictions, setJurisdictions] = useState<string[]>(['IN']);
+  const [jurisdictions, setJurisdictions] = useState<string[]>(['IN', 'EU']);
   const [errors, setErrors] = useState<{ description?: string; jurisdictions?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -376,6 +399,12 @@ function AnalyzeTab({
 
   function toggle(j: string) {
     setJurisdictions((prev) => (prev.includes(j) ? prev.filter((x) => x !== j) : [...prev, j]));
+  }
+
+  function loadDemo() {
+    setDescription(DEMO_FEATURE);
+    setJurisdictions(['IN', 'EU']);
+    setErrors({});
   }
 
   function validate() {
@@ -406,15 +435,21 @@ function AnalyzeTab({
   }
 
   return (
-    <div className="stack" style={{ maxWidth: 760 }}>
-      <div className="panel">
-        <div className="section-title">
-          <FlaskConical size={16} aria-hidden="true" /> Feature Analyzer
+    <div className="stack" style={{ maxWidth: 800 }}>
+      <div className="panel panel-accent">
+        <div className="row-between" style={{ marginBottom: 10 }}>
+          <div className="section-title" style={{ marginBottom: 0 }}>
+            <FlaskConical size={16} aria-hidden="true" /> Feature Analyzer
+          </div>
+          <button type="button" className="btn btn-violet btn-sm" onClick={loadDemo} disabled={busy}>
+            <Sparkles size={13} aria-hidden="true" />
+            Load India + EU Demo
+          </button>
         </div>
-        <p className="muted small">
-          Describe the product feature under review. Agents will retrieve statutory evidence,
-          verify claims, classify conflicts and propose a control architecture across the
-          selected jurisdictions.
+        <p className="muted small" style={{ marginBottom: 16 }}>
+          Describe the product feature under review. Seven agents will retrieve statutory evidence,
+          verify claims, classify conflicts and propose a control architecture across the selected
+          jurisdictions.
         </p>
 
         {formError ? <ErrorBanner message={formError} /> : null}
@@ -434,13 +469,15 @@ function AnalyzeTab({
             {errors.description ? (
               <p className="field-error">{errors.description}</p>
             ) : (
-              <p className="hint">Minimum 30 characters.</p>
+              <p className="hint tabular">
+                Minimum 30 characters ({description.trim().length}/30).
+              </p>
             )}
           </div>
 
-          <fieldset style={{ border: 'none', padding: 0, margin: '0 0 16px' }}>
+          <fieldset style={{ border: 'none', padding: 0, margin: '0 0 18px' }}>
             <legend className="field" style={{ padding: 0, fontWeight: 600, color: 'var(--text-dim)', fontSize: 13 }}>
-              Jurisdictions
+              Target jurisdictions
             </legend>
             <div className="check-row">
               {JURISDICTIONS.map((j) => (
@@ -462,17 +499,17 @@ function AnalyzeTab({
 
           <button type="submit" className="btn btn-primary" disabled={busy}>
             {busy ? <Spinner /> : <Play size={16} aria-hidden="true" />}
-            {busy ? 'Starting run…' : 'Run analysis'}
+            {busy ? 'Running 7-agent pipeline…' : 'Run analysis'}
           </button>
         </form>
       </div>
 
       {documentCount === 0 ? (
-        <div className="error-banner" role="status" style={{ background: '#1c2434', borderColor: '#313d54', color: 'var(--text-dim)' }}>
-          <Scale size={16} aria-hidden="true" />
+        <div className="info-banner" role="status">
+          <Scale size={16} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
           <span>
-            This project has no uploaded documents. Analysis will still run against the seeded
-            public corpus where available.
+            This project has no uploaded documents. Analysis will automatically run against the
+            seeded statutory corpus (DPDP Act 2023, GDPR, CCPA/CPRA).
           </span>
         </div>
       ) : null}
@@ -524,9 +561,9 @@ function RunsTab({ runs }: { runs: RunSummary[] | null }) {
               <td>
                 <StatusBadge value={r.status} />
               </td>
-              <td>{r.conflict_count}</td>
-              <td>{r.claim_count}</td>
-              <td>{new Date(r.created_at).toLocaleString()}</td>
+              <td className="tabular">{r.conflict_count}</td>
+              <td className="tabular">{r.claim_count}</td>
+              <td className="tabular">{new Date(r.created_at).toLocaleString()}</td>
               <td>
                 <Link className="btn btn-sm" to={`/runs/${r.id}`}>
                   Open

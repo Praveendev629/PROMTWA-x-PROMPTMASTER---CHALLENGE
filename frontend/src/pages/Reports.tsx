@@ -6,7 +6,6 @@ import type { Project, RunSummary } from '../types/api';
 import ErrorBanner from '../components/ErrorBanner';
 import Spinner from '../components/Spinner';
 import EmptyState from '../components/EmptyState';
-import { StatusBadge } from '../components/StatusBadge';
 
 interface ProjectRuns {
   project: Project;
@@ -45,12 +44,12 @@ export default function Reports() {
   const totalRuns = items?.reduce((n, i) => n + i.runs.length, 0) ?? 0;
 
   return (
-    <div>
-      <div className="row-between" style={{ marginBottom: 16 }}>
+    <div className="stack">
+      <div className="page-head" style={{ marginBottom: 4 }}>
         <div>
-          <h2 style={{ marginBottom: 4 }}>Report center</h2>
+          <h2>Report center</h2>
           <p className="muted small" style={{ margin: 0 }}>
-            Compliance reports generated for completed analysis runs.
+            Audit-ready PDF and HTML compliance reports generated for completed runs.
           </p>
         </div>
         <button type="button" className="btn" onClick={() => void load()}>
@@ -79,10 +78,13 @@ export default function Reports() {
           {items
             .filter((i) => i.runs.length > 0)
             .map(({ project, runs }) => (
-              <div className="panel" key={project.id}>
-                <div className="section-title">
-                  <FolderKanban size={16} aria-hidden="true" />
-                  <Link to={`/projects/${project.id}`}>{project.name}</Link>
+              <div className="panel panel-accent" key={project.id}>
+                <div className="row-between" style={{ marginBottom: 12 }}>
+                  <div className="section-title" style={{ marginBottom: 0 }}>
+                    <FolderKanban size={16} aria-hidden="true" />
+                    <Link to={`/projects/${project.id}`}>{project.name}</Link>
+                  </div>
+                  <span className="badge badge-grey tabular">{runs.length} reports</span>
                 </div>
                 <div className="table-wrap">
                   <table className="data">
@@ -107,12 +109,12 @@ export default function Reports() {
                           </td>
                           <td>{r.jurisdictions.join(', ')}</td>
                           <td>
-                            <span className="badge badge-grey">{r.conflict_count}</span>
+                            <span className="badge badge-grey tabular">{r.conflict_count}</span>
                           </td>
-                          <td>{new Date(r.created_at).toLocaleString()}</td>
+                          <td className="tabular">{new Date(r.created_at).toLocaleString()}</td>
                           <td>
-                            <Link className="btn btn-sm" to={`/runs/${r.id}?tab=report`}>
-                              <PlayCircle size={14} aria-hidden="true" /> Report
+                            <Link className="btn btn-sm btn-primary" to={`/runs/${r.id}?tab=report`}>
+                              <PlayCircle size={14} aria-hidden="true" /> Open report
                             </Link>
                           </td>
                         </tr>

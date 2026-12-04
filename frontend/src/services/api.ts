@@ -1,6 +1,13 @@
 import type { ApiEnvelope } from '../types/api';
 
 export const TOKEN_KEY = 'lexforge_token';
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() ?? '';
+export const API_BASE = RAW_API_BASE.replace(/\/+$/, '').replace(/\/api$/, '');
+
+export function resolveUrl(path: string): string {
+  if (path.startsWith('http')) return path;
+  return `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
+}
 
 export function getToken(): string | null {
   try {
@@ -58,9 +65,9 @@ async function request<T>(
 
   let res: Response;
   try {
-    res = await fetch(path, { method, headers, body: payload });
+    res = await fetch(resolveUrl(path), { method, headers, body: payload });
   } catch {
-    throw new ApiError('Network error — backend unreachable at /api', 'NETWORK');
+    throw new ApiError(`Network error — backend unreachable at ${API_BASE || '/api'}`, 'NETWORK');
   }
 
   if (res.status === 401) {
@@ -73,7 +80,22 @@ async function request<T>(
     if (res.ok) {
       return (await res.blob()) as unknown as T;
     }
-    throw new ApiError(`Request failed (HTTP ${res.status})`, 'INTERNAL', res.status);
+    if (res.status === 404) {
+      const target = API_BASE || 'the current origin (VITE_API_BASE_URL is not configured)';
+      throw new ApiError(
+        `API endpoint not found at ${target} (HTTP 404). Verify backend URL configuration.`,
+        'NOT_FOUND',
+        404,
+      );
+    }
+    if (res.status === 502 || res.status === 503 || res.status === 504) {
+      throw new ApiError(
+        `Backend service is temporarily unavailable or starting up (HTTP ${res.status}). Please retry in a few seconds.`,
+        'UNAVAILABLE',
+        res.status,
+      );
+    }
+    throw new ApiError(`Unexpected server response (HTTP ${res.status})`, 'INTERNAL', res.status);
   }
 
   let envelope: ApiEnvelope<T>;
@@ -116,7 +138,7 @@ export async function apiDownload(path: string, filename: string): Promise<void>
 
   let res: Response;
   try {
-    res = await fetch(path, { headers });
+    res = await fetch(resolveUrl(path), { headers });
   } catch {
     throw new ApiError('Network error — could not reach server', 'NETWORK');
   }

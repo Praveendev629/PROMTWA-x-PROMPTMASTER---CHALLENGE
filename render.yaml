@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: lexforge-api
+    runtime: python
+    plan: free
+    buildCommand: cd backend && pip install -r requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: LEXFORGE_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "240"
+    # Note: Render free tier uses ephemeral storage (SQLite file resets on restart).
+    # For persistent storage on paid plans, add a Render Disk and set LEXFORGE_DATA_DIR:
+    # disk:
+    #   name: lexforge-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # envVars:
+    #   - key: LEXFORGE_DATA_DIR
+    #     value: /var/data

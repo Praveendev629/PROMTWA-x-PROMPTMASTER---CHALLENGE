@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck, UserPlus } from 'lucide-react';
+import { UserPlus, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 import { apiPost, setToken } from '../services/api';
 import type { AuthResult } from '../types/api';
+import BrandLogo from '../components/BrandLogo';
 import ErrorBanner from '../components/ErrorBanner';
 import Spinner from '../components/Spinner';
 
@@ -13,6 +14,7 @@ export default function Register() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -50,93 +52,139 @@ export default function Register() {
   }
 
   return (
-    <div className="auth-wrap">
-      <div className="auth-card">
-        <div className="auth-brand">
-          <ShieldCheck size={20} aria-hidden="true" />
-          LEXFORGE
+    <div className="auth-shell">
+      <aside className="auth-aside" aria-label="LexForge overview">
+        <div>
+          <Link to="/" aria-label="Back to LexForge home">
+            <BrandLogo variant="lockup" size="lg" />
+          </Link>
+          <div className="auth-aside-copy">
+            <h1>Build compliance into your architecture.</h1>
+            <p className="muted">
+              Create a LexForge workspace to organize regulatory projects, upload statutory PDFs
+              and run cross-jurisdictional conflict analysis.
+            </p>
+            <ul className="auth-aside-points">
+              <li>
+                <CheckCircle2 size={16} aria-hidden="true" />
+                <span>Pre-seeded India DPDP, EU GDPR and California CCPA corpus</span>
+              </li>
+              <li>
+                <CheckCircle2 size={16} aria-hidden="true" />
+                <span>Side-by-side conflict resolution & control mapping</span>
+              </li>
+              <li>
+                <CheckCircle2 size={16} aria-hidden="true" />
+                <span>Downloadable PDF and standalone HTML audit reports</span>
+              </li>
+            </ul>
+          </div>
         </div>
-        <p className="muted small" style={{ marginTop: 0 }}>
-          Create your workspace account
+        <p className="faint small" style={{ margin: 0 }}>
+          Preliminary compliance-engineering drafts only · Not formal legal advice.
         </p>
+      </aside>
 
-        {formError ? <ErrorBanner message={formError} /> : null}
-
-        <form onSubmit={onSubmit} noValidate>
-          <div className="field">
-            <label htmlFor="reg-name">Full name</label>
-            <input
-              id="reg-name"
-              className="input"
-              type="text"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              aria-invalid={!!errors.name}
-              aria-describedby={errors.name ? 'reg-name-error' : undefined}
-              placeholder="Ada Lovelace"
-            />
-            {errors.name ? (
-              <p className="field-error" id="reg-name-error">
-                {errors.name}
-              </p>
-            ) : null}
+      <div className="auth-wrap">
+        <div className="auth-card">
+          <div className="auth-brand">
+            <BrandLogo variant="lockup" size="md" />
           </div>
+          <h2 style={{ fontSize: 20, marginBottom: 4 }}>Create your workspace account</h2>
+          <p className="muted small" style={{ marginTop: 0, marginBottom: 18 }}>
+            Get started in seconds with full access to the seeded corpus.
+          </p>
 
-          <div className="field">
-            <label htmlFor="reg-email">Email address</label>
-            <input
-              id="reg-email"
-              className="input"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              aria-invalid={!!errors.email}
-              aria-describedby={errors.email ? 'reg-email-error' : undefined}
-              placeholder="you@company.com"
-            />
-            {errors.email ? (
-              <p className="field-error" id="reg-email-error">
-                {errors.email}
-              </p>
-            ) : null}
-          </div>
+          {formError ? <ErrorBanner message={formError} /> : null}
 
-          <div className="field">
-            <label htmlFor="reg-password">Password</label>
-            <input
-              id="reg-password"
-              className="input"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              aria-invalid={!!errors.password}
-              aria-describedby={errors.password ? 'reg-password-error' : undefined}
-              placeholder="Minimum 8 characters"
-            />
-            {errors.password ? (
-              <p className="field-error" id="reg-password-error">
-                {errors.password}
-              </p>
-            ) : (
-              <p className="hint">Use at least 8 characters.</p>
-            )}
-          </div>
+          <form onSubmit={onSubmit} noValidate>
+            <div className="field">
+              <label htmlFor="reg-name">Full name</label>
+              <input
+                id="reg-name"
+                className="input"
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'reg-name-error' : undefined}
+                placeholder="Ada Lovelace"
+              />
+              {errors.name ? (
+                <p className="field-error" id="reg-name-error">
+                  {errors.name}
+                </p>
+              ) : null}
+            </div>
 
-          <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
-            {busy ? <Spinner /> : <UserPlus size={16} aria-hidden="true" />}
-            {busy ? 'Creating account…' : 'Create account'}
-          </button>
-        </form>
+            <div className="field">
+              <label htmlFor="reg-email">Email address</label>
+              <input
+                id="reg-email"
+                className="input"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? 'reg-email-error' : undefined}
+                placeholder="you@company.com"
+              />
+              {errors.email ? (
+                <p className="field-error" id="reg-email-error">
+                  {errors.email}
+                </p>
+              ) : null}
+            </div>
 
-        <p className="small muted" style={{ marginTop: 16, marginBottom: 0 }}>
-          Already registered? <Link to="/login">Sign in</Link>
-        </p>
-        <p className="small faint" style={{ marginTop: 8, marginBottom: 0 }}>
-          <Link to="/">Back to home</Link>
-        </p>
+            <div className="field">
+              <label htmlFor="reg-password">Password</label>
+              <div className="input-wrap">
+                <input
+                  id="reg-password"
+                  className="input"
+                  type={showPw ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  aria-invalid={!!errors.password}
+                  aria-describedby={errors.password ? 'reg-password-error' : undefined}
+                  placeholder="Minimum 8 characters"
+                />
+                <button
+                  type="button"
+                  className="input-addon"
+                  onClick={() => setShowPw((v) => !v)}
+                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                >
+                  {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              {errors.password ? (
+                <p className="field-error" id="reg-password-error">
+                  {errors.password}
+                </p>
+              ) : (
+                <p className="hint">Use at least 8 characters.</p>
+              )}
+            </div>
+
+            <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+              {busy ? <Spinner /> : <UserPlus size={16} aria-hidden="true" />}
+              {busy ? 'Creating account…' : 'Create account'}
+            </button>
+          </form>
+
+          <div className="divider" style={{ margin: '18px 0 14px' }} />
+
+          <p className="small muted" style={{ marginBottom: 6 }}>
+            Already registered? <Link to="/login">Sign in</Link>
+          </p>
+          <p className="small faint" style={{ margin: 0 }}>
+            <Link to="/">Back to home</Link>
+          </p>
+        </div>
       </div>
     </div>
   );

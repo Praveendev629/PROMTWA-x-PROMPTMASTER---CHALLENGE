@@ -1,0 +1,359 @@
+# LEXFORGE — AUTONOMOUS LEGAL DOCUMENT RESEARCH & COLLECTION PROMPT
+
+Act as an autonomous legal research assistant, regulatory data engineer and document-ingestion specialist working on the LexForge project.
+
+## PRIMARY OBJECTIVE
+
+Independently collect all essential official legal documents, regulations, statutory amendments, government notifications and regulatory guidance required for LexForge.
+
+Do not ask me to manually download documents or provide URLs unless absolutely necessary.
+
+You must search official government and regulatory websites, identify relevant documents, download them where legally and technically permitted, verify their authenticity, extract their contents, organize them and prepare them for LexForge's legal RAG system.
+
+This is a real document-collection task, not a demonstration using fabricated or sample legal documents.
+
+## 1. JURISDICTIONS TO COVER
+
+Start with these three jurisdictions:
+
+### A. India
+
+Collect relevant primary sources, including:
+
+1. Digital Personal Data Protection Act, 2023.
+2. Digital Personal Data Protection Rules, 2025, and subsequent amendments or notifications.
+3. Relevant commencement notifications and phased implementation information.
+4. Information Technology Act, 2000, where relevant.
+5. Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011, where still relevant.
+6. CERT-In Directions, 2022, and subsequent relevant updates.
+7. Relevant official cybersecurity, privacy, data processing and breach notification requirements.
+
+Official sources:
+- https://www.indiacode.nic.in/
+- https://www.meity.gov.in/
+- https://egazette.gov.in/
+- https://www.cert-in.org.in/
+
+### B. European Union
+
+Collect:
+
+1. General Data Protection Regulation (GDPR), Regulation (EU) 2016/679.
+2. Relevant GDPR amendments and consolidated versions.
+3. Relevant European Commission implementing and delegated acts.
+4. Relevant cross-border data transfer provisions and decisions.
+5. Relevant European Data Protection Board guidelines and recommendations.
+6. Relevant cybersecurity and digital regulatory instruments where applicable to the chosen banking application scenario.
+
+Official sources:
+- https://eur-lex.europa.eu/
+- https://www.edpb.europa.eu/
+- https://commission.europa.eu/
+
+Important: Clearly distinguish binding legislation from regulatory guidance, recommendations and opinions.
+
+### C. California, USA
+
+Collect:
+
+1. California Consumer Privacy Act (CCPA).
+2. California Privacy Rights Act (CPRA) amendments.
+3. Relevant California Civil Code privacy provisions.
+4. Relevant California Privacy Protection Agency regulations.
+5. Relevant amendments, implementation regulations and official guidance.
+6. Relevant breach notification and data security provisions.
+
+Official sources:
+- https://leginfo.legislature.ca.gov/
+- https://cppa.ca.gov/
+- https://oag.ca.gov/
+
+## 2. ADDITIONAL RESEARCH
+
+Identify other official documents that are genuinely necessary for the international banking application scenario.
+
+Investigate relevant requirements concerning:
+
+- Data localization and data residency.
+- International data transfers.
+- Cross-border security audits.
+- Data retention and deletion.
+- Data subject rights.
+- Breach notification.
+- Encryption and security safeguards.
+- Access control and accountability.
+- Regulatory reporting.
+
+Do not automatically add every regulation you find. Explain why each additional document is relevant.
+
+Do not assume that two legal obligations conflict simply because they address different requirements.
+
+## 3. DOCUMENT DISCOVERY AND DOWNLOAD
+
+For every document:
+
+1. Search the official source website.
+2. Locate the original document or official consolidated version.
+3. Prefer official PDF, HTML or XML publications.
+4. Download the original document when permitted.
+5. Preserve the original file without modifying it.
+6. Record its official URL.
+7. Record its publication date and effective date.
+8. Identify amendments and superseded versions.
+9. Check whether the document is currently applicable.
+10. Record any phased commencement or transitional provisions.
+
+Never use unofficial websites as the primary legal source.
+
+Secondary websites can help discover documents, but final evidence must point to an official source.
+
+If an official source is inaccessible:
+- Record the failure.
+- Try another official government endpoint.
+- Do not silently substitute an unofficial copy.
+- Mark the document as requiring manual verification.
+
+## 4. LEGAL DOCUMENT METADATA
+
+For every collected document, create a structured metadata record containing:
+
+- document_id
+- jurisdiction
+- country_or_region
+- issuing_authority
+- document_title
+- document_type
+- official_document_number
+- publication_date
+- effective_from
+- effective_until, if applicable
+- commencement_status
+- amendment_status
+- version
+- official_source_url
+- download_date
+- original_filename
+- local_storage_path
+- file_format
+- file_hash_sha256
+- language
+- verification_status
+- supersedes_document_id
+- related_documents
+
+Never invent missing metadata. Use null or mark it as unknown.
+
+## 5. EXTRACT LEGAL SECTIONS
+
+Extract individual legal provisions from the collected documents.
+
+Each extracted section must contain:
+
+- section_id
+- document_id
+- jurisdiction
+- law_name
+- chapter
+- article_or_section_number
+- official_heading
+- exact_original_text
+- page_number, if available
+- source_url
+- applicable_version
+- effective_date
+- extraction_status
+
+Preserve the original legal wording exactly.
+
+Do not paraphrase inside the exact_original_text field.
+
+Keep interpretations, explanations and summaries in separate fields.
+
+For PDF documents, use appropriate PDF text extraction or OCR when necessary. Verify OCR output against the original page.
+
+## 6. CITATION INTEGRITY
+
+This is one of LexForge's most important requirements.
+
+Implement strict evidence validation:
+
+- Every legal claim must reference a real collected document.
+- Every citation must identify a valid article, section or provision.
+- Every quoted passage must match the original source text.
+- Every citation must identify the correct version.
+- A citation from an outdated version must not be presented as current law.
+- Guidance must never be represented as legislation.
+- An unsupported claim must be marked UNVERIFIED.
+- A claim with insufficient evidence must be marked INSUFFICIENT_EVIDENCE.
+
+Do not fabricate:
+- Laws
+- Sections
+- Articles
+- Legal quotations
+- Effective dates
+- Government notifications
+- Regulatory interpretations
+
+If a legal provision cannot be verified, exclude it from confirmed legal evidence.
+
+## 7. ORGANIZE THE DOCUMENT LIBRARY
+
+Create the following structure in the existing LexForge project:
+
+legal_corpus/
+    india/
+        acts/
+        rules/
+        notifications/
+        amendments/
+        guidance/
+    european_union/
+        regulations/
+        directives/
+        decisions/
+        amendments/
+        guidance/
+    california/
+        statutes/
+        regulations/
+        amendments/
+        guidance/
+    extracted_sections/
+    metadata/
+    source_register/
+    version_history/
+    verification_reports/
+    failed_downloads/
+
+Preserve original documents separately from extracted text.
+
+Do not overwrite older legal versions. Store new versions separately and maintain their relationships.
+
+## 8. PREPARE THE DOCUMENTS FOR RAG
+
+Prepare the collected documents for retrieval-augmented generation.
+
+Requirements:
+
+- Split content by legal section and meaningful subsection.
+- Preserve section numbers and headings.
+- Avoid chunks that combine unrelated legal provisions.
+- Maintain source metadata for every chunk.
+- Preserve document version information.
+- Generate embeddings only after extraction and verification.
+- Store the original source reference with every embedding.
+- Support filtering by jurisdiction, law, section, version and effective date.
+
+Use the existing LexForge architecture and database wherever possible.
+
+Do not introduce unnecessary infrastructure or duplicate existing components.
+
+## 9. REGULATORY VERSION MANAGEMENT
+
+Implement a process to identify new legal documents and amendments.
+
+It should:
+
+1. Check relevant official sources periodically when supported.
+2. Detect new documents and amended versions.
+3. Compare new versions against stored versions.
+4. Identify changed sections.
+5. Preserve historical versions.
+6. Mark superseded provisions appropriately.
+7. Identify potentially affected LexForge obligations.
+8. Trigger re-evaluation when a relevant amendment is detected.
+
+Do not automatically treat a newly published document as immediately effective.
+
+Check its commencement and applicability provisions.
+
+## 10. QUALITY CONTROL
+
+Run these checks:
+
+- File integrity validation.
+- SHA-256 hash generation.
+- PDF extraction quality checks.
+- OCR verification where applicable.
+- Duplicate document detection.
+- Missing section detection.
+- Citation-to-source validation.
+- Version consistency checks.
+- Effective-date checks.
+- Source authenticity checks.
+- RAG retrieval tests.
+
+Create a report identifying missing, inaccessible, outdated, duplicate and unverified documents.
+
+## 11. SECURITY
+
+Follow these requirements:
+
+- Only download documents from trusted official sources.
+- Treat downloaded files as untrusted input.
+- Never execute downloaded files.
+- Validate file types and sizes.
+- Scan documents for malicious content where appropriate.
+- Protect API keys and credentials.
+- Do not expose private project data.
+- Do not bypass access restrictions or website security controls.
+- Respect website terms, rate limits and applicable copyright restrictions.
+
+## 12. FINAL DELIVERABLES
+
+At completion, provide:
+
+1. A complete document inventory.
+2. A list of official source URLs.
+3. All successfully downloaded documents.
+4. Structured metadata records.
+5. Extracted legal sections.
+6. A source verification report.
+7. A missing-document report.
+8. A document version and amendment register.
+9. A RAG-ready legal corpus.
+10. A retrieval and citation validation test report.
+11. A list of documents requiring human verification.
+
+Create a summary table:
+
+| Jurisdiction | Documents found | Downloaded | Verified | Missing |
+| India | Actual count | Actual count | Actual count | Actual count |
+| EU | Actual count | Actual count | Actual count | Actual count |
+| California | Actual count | Actual count | Actual count | Actual count |
+
+Use real counts. Never invent successful downloads or verification results.
+
+## 13. EXECUTION RULES
+
+Work autonomously wherever tools and permissions allow.
+
+Do not stop after producing a list of URLs. Actually download, inspect, extract, organize and validate the documents.
+
+Before modifying the existing LexForge application:
+- Inspect the existing project structure.
+- Identify its current database and document-ingestion architecture.
+- Reuse existing components.
+- Avoid breaking working features.
+- Keep changes modular.
+
+If you cannot access a source or download a document, explain exactly why and provide the official URL for manual collection.
+
+Do not ask me to approve every individual document. Make reasonable research decisions and record them.
+
+However, do not make legal applicability decisions without adequate evidence.
+
+## FINAL SUCCESS CONDITION
+
+The task is complete only when LexForge has a real, organized, version-aware legal document corpus with traceable official sources, extracted statutory sections and verified citations.
+
+A folder containing only URLs is NOT a completed result.
+
+A collection of AI-generated legal summaries is NOT a completed result.
+
+A collection of unverified PDFs is NOT a completed result.
+
+Prioritize authenticity, completeness, traceability and legal accuracy over the number of documents collected.
+
+Begin by inspecting the existing LexForge project and checking which research, browser, file download and storage capabilities are available. Then execute the collection process and report actual progress.

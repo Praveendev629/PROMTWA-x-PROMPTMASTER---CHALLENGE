@@ -19,8 +19,8 @@ function ControlCard({
 }) {
   return (
     <article className="control-card">
-      <div className="row-between" style={{ marginBottom: 6 }}>
-        <h4 style={{ margin: 0 }}>{control.name}</h4>
+      <div className="row-between" style={{ marginBottom: 8 }}>
+        <h4 style={{ margin: 0, fontSize: 14.5 }}>{control.name}</h4>
         <span className="badge badge-grey mono">{control.control_id}</span>
       </div>
 
@@ -90,7 +90,7 @@ export default function ArchitectureStudio({ spec, onShowEvidence }: Props) {
 
   return (
     <div className="stack">
-      <div className="panel">
+      <div className="panel panel-accent">
         <div className="section-title">
           <GitBranch size={16} aria-hidden="true" /> Architecture studio
         </div>
@@ -98,9 +98,27 @@ export default function ArchitectureStudio({ spec, onShowEvidence }: Props) {
           {spec.summary}
         </p>
         <ArchitectureFlow nodes={spec.nodes} edges={spec.edges || []} ariaLabel={ariaLabel} />
-        <p className="faint small" style={{ marginTop: 8, marginBottom: 0 }}>
-          Nodes are draggable. Colour indicates kind: storage, control, service, actor.
-        </p>
+        <div className="flow-legend">
+          <span>
+            <span className="legend-dot" style={{ background: '#22c55e' }} />
+            Storage
+          </span>
+          <span>
+            <span className="legend-dot" style={{ background: '#f59e0b' }} />
+            Control
+          </span>
+          <span>
+            <span className="legend-dot" style={{ background: '#e01b2e' }} />
+            Service
+          </span>
+          <span>
+            <span className="legend-dot" style={{ background: '#8b3dff' }} />
+            Actor
+          </span>
+          <span className="faint" style={{ marginLeft: 'auto' }}>
+            Drag nodes to inspect topology
+          </span>
+        </div>
       </div>
 
       <div className="panel">

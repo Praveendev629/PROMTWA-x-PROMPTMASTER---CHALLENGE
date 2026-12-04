@@ -7,6 +7,26 @@ from pathlib import Path
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = BACKEND_DIR.parent
+
+
+def _load_dotenv() -> None:
+    """Load local .env file(s) if present without overriding real environment variables."""
+    for env_path in (REPO_ROOT / ".env", BACKEND_DIR / ".env"):
+        if not env_path.is_file():
+            continue
+        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, val = line.partition("=")
+            key = key.strip()
+            val = val.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = val
+
+
+_load_dotenv()
+
 CORPUS_DIR = REPO_ROOT / "legal_corpus"
 DATA_DIR = Path(os.environ.get("LEXFORGE_DATA_DIR", str(BACKEND_DIR / "data")))
 DB_PATH = DATA_DIR / "lexforge.db"

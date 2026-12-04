@@ -12,6 +12,7 @@ interface FileUploadProps {
 export default function FileUpload({ onUpload, label = 'Upload PDF document', hint }: FileUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
@@ -40,19 +41,49 @@ export default function FileUpload({ onUpload, label = 'Upload PDF document', hi
     <div>
       {error ? <ErrorBanner message={error} /> : null}
       {done ? <div className="success-banner">{done}</div> : null}
-      <div className="field">
+      <div className="field" style={{ marginBottom: 0 }}>
         <label htmlFor="file-upload-input">{label}</label>
-        <div className="row" style={{ gap: 10 }}>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => inputRef.current?.click()}
-            disabled={busy}
-          >
-            <UploadCloud size={16} aria-hidden="true" />
-            Choose PDF
-          </button>
-          {busy ? <Spinner label="Uploading…" /> : null}
+        <div
+          className={dragOver ? 'dropzone drag-active' : 'dropzone'}
+          onClick={() => !busy && inputRef.current?.click()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragOver(false);
+            if (!busy) void handleFile(e.dataTransfer.files?.[0]);
+          }}
+        >
+          <div className="dropzone-icon" aria-hidden="true">
+            <UploadCloud size={20} />
+          </div>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>
+            {busy ? 'Uploading and indexing statutory sections…' : 'Drop a statutory PDF here, or click to browse'}
+          </div>
+          <div className="hint" style={{ marginTop: 0 }}>
+            {hint || 'PDF only. Sections are parsed, checksummed and indexed for evidence retrieval.'}
+          </div>
+          <div style={{ marginTop: 12 }}>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                inputRef.current?.click();
+              }}
+              disabled={busy}
+            >
+              {busy ? <Spinner label="Uploading…" /> : (
+                <>
+                  <UploadCloud size={14} aria-hidden="true" />
+                  Choose PDF
+                </>
+              )}
+            </button>
+          </div>
         </div>
         <input
           id="file-upload-input"
@@ -64,7 +95,6 @@ export default function FileUpload({ onUpload, label = 'Upload PDF document', hi
             void handleFile(e.target.files?.[0]);
           }}
         />
-        {hint ? <p className="hint">{hint}</p> : <p className="hint">PDF only. Max size per backend limits.</p>}
       </div>
     </div>
   );

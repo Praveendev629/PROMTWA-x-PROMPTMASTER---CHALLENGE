@@ -22,6 +22,15 @@ def test_register_login_me(client: TestClient):
     assert res.json()["ok"] is True
 
 
+def test_register_rejects_duplicate_email(client: TestClient):
+    email = f"dup_{uuid.uuid4().hex[:8]}@test.dev"
+    first = client.post("/api/auth/register", json={"email": email, "password": "password123", "name": "Ada"})
+    assert first.status_code == 200
+    second = client.post("/api/auth/register", json={"email": email.upper(), "password": "password123", "name": "Ada"})
+    assert second.status_code == 409
+    assert second.json()["error"]["code"] == "CONFLICT"
+
+
 def test_register_rejects_weak_password(client: TestClient):
     res = client.post("/api/auth/register", json={"email": "w@x.dev", "password": "short", "name": "W"})
     assert res.status_code == 422

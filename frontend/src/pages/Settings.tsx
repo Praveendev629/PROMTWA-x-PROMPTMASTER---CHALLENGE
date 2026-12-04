@@ -53,12 +53,14 @@ export default function Settings() {
   }
 
   return (
-    <div className="stack" style={{ maxWidth: 900 }}>
-      <div>
-        <h2 style={{ marginBottom: 4 }}>Settings</h2>
-        <p className="muted small" style={{ margin: 0 }}>
-          Service health, session and data-handling information.
-        </p>
+    <div className="stack" style={{ maxWidth: 960 }}>
+      <div className="page-head" style={{ marginBottom: 4 }}>
+        <div>
+          <h2>Settings</h2>
+          <p className="muted small" style={{ margin: 0 }}>
+            Service health, model configuration, active session and data-handling controls.
+          </p>
+        </div>
       </div>
 
       {error ? <ErrorBanner message={error} onRetry={() => void load()} /> : null}
@@ -69,97 +71,91 @@ export default function Settings() {
         </div>
       ) : (
         <div className="grid-2">
-          <div className="panel">
+          <div className="panel panel-accent">
             <div className="section-title">
               <Activity size={16} aria-hidden="true" /> API health
             </div>
             {health ? (
-              <table className="data" style={{ minWidth: 0 }}>
-                <tbody>
-                  <tr>
-                    <th scope="row">Status</th>
-                    <td>
-                      <StatusBadge value={health.status === 'ok' ? 'completed' : health.status} />
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Mode</th>
-                    <td>
-                      <span className={health.mode === 'gemini' ? 'badge badge-green' : 'badge badge-amber'}>
-                        {health.mode}
-                      </span>
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Version</th>
-                    <td className="mono">{health.version}</td>
-                  </tr>
-                </tbody>
-              </table>
+              <div className="kv-list">
+                <div className="kv-row">
+                  <span className="kv-key">Status</span>
+                  <span className="kv-val">
+                    <StatusBadge value={health.status === 'ok' ? 'completed' : health.status} />
+                  </span>
+                </div>
+                <div className="kv-row">
+                  <span className="kv-key">Mode</span>
+                  <span className="kv-val">
+                    <span className={health.mode === 'gemini' ? 'badge badge-green' : 'badge badge-amber'}>
+                      {health.mode}
+                    </span>
+                  </span>
+                </div>
+                <div className="kv-row">
+                  <span className="kv-key">Version</span>
+                  <span className="kv-val mono">{health.version}</span>
+                </div>
+              </div>
             ) : (
               <p className="muted small">Unavailable</p>
             )}
           </div>
 
-          <div className="panel">
+          <div className="panel panel-accent">
             <div className="section-title">
               <Server size={16} aria-hidden="true" /> Model configuration
             </div>
-            <table className="data" style={{ minWidth: 0 }}>
-              <tbody>
-                <tr>
-                  <th scope="row">Gemini configured</th>
-                  <td>
-                    {settings ? (
-                      <span className={settings.gemini_configured ? 'badge badge-green' : 'badge badge-amber'}>
-                        {settings.gemini_configured ? 'Yes' : 'No — offline mode'}
-                      </span>
-                    ) : (
-                      '—'
-                    )}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Active mode</th>
-                  <td>{settings?.mode || '—'}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Data retention</th>
-                  <td>{settings ? `${settings.data_retention_days} days` : '—'}</td>
-                </tr>
-              </tbody>
-            </table>
+            <div className="kv-list">
+              <div className="kv-row">
+                <span className="kv-key">Gemini configured</span>
+                <span className="kv-val">
+                  {settings ? (
+                    <span className={settings.gemini_configured ? 'badge badge-green' : 'badge badge-amber'}>
+                      {settings.gemini_configured ? 'Yes' : 'No — offline mode'}
+                    </span>
+                  ) : (
+                    '—'
+                  )}
+                </span>
+              </div>
+              <div className="kv-row">
+                <span className="kv-key">Active mode</span>
+                <span className="kv-val">{settings?.mode || '—'}</span>
+              </div>
+              <div className="kv-row">
+                <span className="kv-key">Data retention</span>
+                <span className="kv-val tabular">{settings ? `${settings.data_retention_days} days` : '—'}</span>
+              </div>
+            </div>
           </div>
 
           <div className="panel">
             <div className="section-title">
               <KeyRound size={16} aria-hidden="true" /> Session
             </div>
-            <table className="data" style={{ minWidth: 0 }}>
-              <tbody>
-                <tr>
-                  <th scope="row">Name</th>
-                  <td>{user?.name || '—'}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Email</th>
-                  <td>{user?.email || '—'}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Role</th>
-                  <td>{user?.role || '—'}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Auth token</th>
-                  <td className="mono small">
-                    {localStorage.getItem('lexforge_token')
-                      ? `${localStorage.getItem('lexforge_token')?.slice(0, 12)}…`
-                      : 'none'}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <button type="button" className="btn btn-danger" style={{ marginTop: 12 }} onClick={logout}>
+            <div className="kv-list">
+              <div className="kv-row">
+                <span className="kv-key">Name</span>
+                <span className="kv-val">{user?.name || '—'}</span>
+              </div>
+              <div className="kv-row">
+                <span className="kv-key">Email</span>
+                <span className="kv-val">{user?.email || '—'}</span>
+              </div>
+              <div className="kv-row">
+                <span className="kv-key">Role</span>
+                <span className="kv-val">{user?.role || '—'}</span>
+              </div>
+              <div className="kv-row">
+                <span className="kv-key">Auth token</span>
+                <span className="kv-val mono small">
+                  {localStorage.getItem('lexforge_token')
+                    ? `${localStorage.getItem('lexforge_token')?.slice(0, 12)}…`
+                    : 'none'}
+                </span>
+              </div>
+            </div>
+            <button type="button" className="btn btn-danger" style={{ marginTop: 14 }} onClick={logout}>
               <LogOut size={15} aria-hidden="true" /> Log out
             </button>
           </div>
@@ -182,7 +178,7 @@ export default function Settings() {
             <div className="section-title">
               <Database size={16} aria-hidden="true" /> Data retention
             </div>
-            <p className="muted small">
+            <p className="muted small" style={{ margin: 0 }}>
               Projects, documents, runs and simulated amendments are retained for{' '}
               <strong>{settings?.data_retention_days ?? '—'} days</strong> after creation, then
               purged. Session tokens are invalidated on logout. Contact your administrator to
@@ -194,7 +190,7 @@ export default function Settings() {
             <div className="section-title">
               <ShieldCheck size={16} aria-hidden="true" /> Compliance posture
             </div>
-            <p className="muted small">
+            <p className="muted small" style={{ margin: 0 }}>
               LexForge produces preliminary compliance-engineering drafts only. Outputs require
               qualified legal review before being relied upon for regulatory filings or product
               decisions.

@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FolderKanban, Plus, ArrowRight, CalendarDays, Files, PlayCircle } from 'lucide-react';
+import {
+  FolderKanban,
+  Plus,
+  ArrowRight,
+  CalendarDays,
+  Files,
+  PlayCircle,
+  Search,
+} from 'lucide-react';
 import { apiGet, apiPost } from '../services/api';
 import type { Project } from '../types/api';
 import EmptyState from '../components/EmptyState';
@@ -14,6 +22,7 @@ const LAST_PROJECT_KEY = 'lexforge_last_project';
 export default function Dashboard() {
   const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[] | null>(null);
+  const [query, setQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [name, setName] = useState('');
@@ -70,13 +79,22 @@ export default function Dashboard() {
     }
   }
 
+  const totalDocs = projects?.reduce((n, p) => n + p.document_count, 0) ?? 0;
+  const totalRuns = projects?.reduce((n, p) => n + p.run_count, 0) ?? 0;
+  const q = query.trim().toLowerCase();
+  const filtered = projects
+    ? projects.filter(
+        (p) => !q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q),
+      )
+    : null;
+
   return (
-    <div>
-      <div className="row-between" style={{ marginBottom: 18 }}>
+    <div className="stack">
+      <div className="page-head" style={{ marginBottom: 4 }}>
         <div>
-          <h2 style={{ marginBottom: 4 }}>Projects</h2>
+          <h2>Projects</h2>
           <p className="muted small" style={{ margin: 0 }}>
-            Each project holds documents, analysis runs and simulated amendments.
+            Organize statutory documents, multi-agent analysis runs and regulatory simulations.
           </p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
@@ -84,6 +102,53 @@ export default function Dashboard() {
           New Project
         </button>
       </div>
+
+      {projects && projects.length > 0 ? (
+        <div className="stat-grid">
+          <div className="stat">
+            <div className="stat-value">{projects.length}</div>
+            <div className="stat-label">Active projects</div>
+          </div>
+          <div className="stat">
+            <div className="stat-value">{totalDocs}</div>
+            <div className="stat-label">Uploaded statutes</div>
+          </div>
+          <div className="stat">
+            <div className="stat-value">{totalRuns}</div>
+            <div className="stat-label">Analysis runs</div>
+          </div>
+          <div className="stat">
+            <div className="stat-value" style={{ fontSize: 16, paddingTop: 4 }}>
+              IN · EU · US-CA
+            </div>
+            <div className="stat-label">Seeded corpus</div>
+          </div>
+        </div>
+      ) : null}
+
+      {projects && projects.length > 2 ? (
+        <div className="filter-bar">
+          <div className="input-wrap" style={{ flex: 1, maxWidth: 360 }}>
+            <input
+              type="search"
+              className="input"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter projects by name or description…"
+              aria-label="Filter projects"
+              style={{ paddingLeft: 34 }}
+            />
+            <Search
+              size={15}
+              aria-hidden="true"
+              style={{ position: 'absolute', left: 11, color: 'var(--text-faint)', pointerEvents: 'none' }}
+            />
+          </div>
+          <span className="faint small tabular">
+            Showing {filtered?.length ?? 0} of {projects.length}
+          </span>
+        </div>
+      ) : null}
 
       {error ? <ErrorBanner message={error} onRetry={() => void load()} /> : null}
 
@@ -102,35 +167,55 @@ export default function Dashboard() {
             </button>
           }
         />
+      ) : filtered && filtered.length === 0 ? (
+        <EmptyState
+          title="No matching projects"
+          message="Try clearing your search filter or create a new project."
+          action={
+            <button type="button" className="btn" onClick={() => setQuery('')}>
+              Clear filter
+            </button>
+          }
+        />
       ) : (
         <div className="grid-3">
-          {projects.map((p) => (
+          {(filtered || []).map((p) => (
             <article
               key={p.id}
               className="card clickable"
+              style={{ display: 'flex', flexDirection: 'column' }}
               onClick={() => {
                 localStorage.setItem(LAST_PROJECT_KEY, p.id);
                 navigate(`/projects/${p.id}`);
               }}
             >
-              <div className="row-between" style={{ marginBottom: 8 }}>
+              <div className="row-between" style={{ marginBottom: 10 }}>
                 <div className="feature-icon" aria-hidden="true">
                   <FolderKanban size={17} />
                 </div>
                 <ArrowRight size={16} aria-hidden="true" className="faint" />
               </div>
-              <h3 style={{ fontSize: 16 }}>{p.name}</h3>
-              <p className="muted small" style={{ minHeight: 40 }}>
+              <h3 style={{ fontSize: 16, marginBottom: 6 }}>{p.name}</h3>
+              <p className="muted small" style={{ flex: 1, marginBottom: 14 }}>
                 {p.description}
               </p>
-              <div className="row" style={{ gap: 14, color: 'var(--text-faint)', fontSize: 12.5 }}>
-                <span className="row" style={{ gap: 5 }}>
+              <div
+                className="row"
+                style={{
+                  gap: 14,
+                  color: 'var(--text-faint)',
+                  fontSize: 12,
+                  paddingTop: 12,
+                  borderTop: '1px solid var(--border)',
+                }}
+              >
+                <span className="row tabular" style={{ gap: 5 }}>
                   <Files size={13} aria-hidden="true" /> {p.document_count} docs
                 </span>
-                <span className="row" style={{ gap: 5 }}>
+                <span className="row tabular" style={{ gap: 5 }}>
                   <PlayCircle size={13} aria-hidden="true" /> {p.run_count} runs
                 </span>
-                <span className="row" style={{ gap: 5 }}>
+                <span className="row tabular" style={{ gap: 5 }}>
                   <CalendarDays size={13} aria-hidden="true" />
                   {p.created_at ? new Date(p.created_at).toLocaleDateString() : '—'}
                 </span>
@@ -138,7 +223,7 @@ export default function Dashboard() {
               <Link
                 to={`/projects/${p.id}`}
                 className="btn btn-sm"
-                style={{ marginTop: 12 }}
+                style={{ marginTop: 12, alignSelf: 'flex-start' }}
                 onClick={(e) => e.stopPropagation()}
               >
                 Open workspace
@@ -148,7 +233,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div style={{ marginTop: 30 }}>
+      <div style={{ marginTop: 12 }}>
         <Disclaimer compact />
       </div>
 

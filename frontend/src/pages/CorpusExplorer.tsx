@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Scale, ExternalLink, Library } from 'lucide-react';
+import { Scale, ExternalLink, Library, Search } from 'lucide-react';
 import { apiGet } from '../services/api';
 import type { CorpusDocument, LegalSection } from '../types/api';
 import ErrorBanner from '../components/ErrorBanner';
@@ -10,6 +10,7 @@ import VerificationBadge from '../components/VerificationBadge';
 
 export default function CorpusExplorer() {
   const [docs, setDocs] = useState<CorpusDocument[] | null>(null);
+  const [query, setQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [openDoc, setOpenDoc] = useState<CorpusDocument | null>(null);
   const [loadingDoc, setLoadingDoc] = useState(false);
@@ -43,20 +44,55 @@ export default function CorpusExplorer() {
     }
   }
 
+  const q = query.trim().toLowerCase();
+  const visible = docs
+    ? docs.filter(
+        (d) =>
+          !q ||
+          d.title.toLowerCase().includes(q) ||
+          (d.jurisdiction || '').toLowerCase().includes(q) ||
+          (d.issuing_authority || '').toLowerCase().includes(q),
+      )
+    : null;
+
   return (
-    <div>
-      <div className="row-between" style={{ marginBottom: 16 }}>
+    <div className="stack">
+      <div className="page-head" style={{ marginBottom: 4 }}>
         <div>
-          <h2 style={{ marginBottom: 4 }}>Legal corpus explorer</h2>
+          <h2>Legal corpus explorer</h2>
           <p className="muted small" style={{ margin: 0 }}>
-            Seeded statutes and regulations. Open a document to inspect indexed sections and
-            their exact statutory text.
+            Verified public statutes seeded into LexForge. Open a document to inspect indexed
+            sections and verbatim text.
           </p>
         </div>
         <button type="button" className="btn" onClick={() => void load()}>
           <Library size={15} aria-hidden="true" /> Refresh
         </button>
       </div>
+
+      {docs && docs.length > 0 ? (
+        <div className="filter-bar">
+          <div className="input-wrap" style={{ flex: 1, maxWidth: 380 }}>
+            <input
+              type="search"
+              className="input"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search statutes by title, jurisdiction or authority…"
+              aria-label="Search legal corpus"
+              style={{ paddingLeft: 34 }}
+            />
+            <Search
+              size={15}
+              aria-hidden="true"
+              style={{ position: 'absolute', left: 11, color: 'var(--text-faint)', pointerEvents: 'none' }}
+            />
+          </div>
+          <span className="faint small tabular">
+            {visible?.length ?? 0} of {docs.length} instruments
+          </span>
+        </div>
+      ) : null}
 
       {error ? <ErrorBanner message={error} onRetry={() => void load()} /> : null}
 
@@ -69,27 +105,41 @@ export default function CorpusExplorer() {
           title="Corpus is empty"
           message="The backend has not seeded any public statutes. Upload documents inside a project to create your own evidence base."
         />
+      ) : visible && visible.length === 0 ? (
+        <EmptyState
+          title="No matching statutes"
+          message="Try clearing your search filter."
+          action={
+            <button type="button" className="btn" onClick={() => setQuery('')}>
+              Clear search
+            </button>
+          }
+        />
       ) : (
         <div className="grid-3">
-          {docs.map((d) => (
+          {(visible || []).map((d) => (
             <article
               key={d.id}
               className="card clickable"
+              style={{ display: 'flex', flexDirection: 'column' }}
               onClick={() => void openDocument(d.id)}
             >
-              <div className="row-between" style={{ marginBottom: 8 }}>
+              <div className="row-between" style={{ marginBottom: 10 }}>
                 <div className="feature-icon" aria-hidden="true">
                   <Scale size={17} />
                 </div>
-                <span className="badge badge-blue">{d.jurisdiction || '—'}</span>
+                <span className="badge badge-violet">{d.jurisdiction || '—'}</span>
               </div>
-              <h3 style={{ fontSize: 15 }}>{d.title}</h3>
-              <p className="muted small" style={{ marginBottom: 6 }}>
+              <h3 style={{ fontSize: 15.5, marginBottom: 6 }}>{d.title}</h3>
+              <p className="muted small" style={{ flex: 1, marginBottom: 14 }}>
                 {d.issuing_authority || 'Issuing authority not specified'}
               </p>
-              <div className="row-between">
-                <span className="faint small">
-                  {d.section_count ?? d.sections?.length ?? 0} sections
+              <div
+                className="row-between"
+                style={{ paddingTop: 12, borderTop: '1px solid var(--border)' }}
+              >
+                <span className="faint small tabular">
+                  {d.section_count ?? d.sections?.length ?? 0} indexed sections
                 </span>
                 {d.source_url ? (
                   <a
@@ -125,10 +175,10 @@ export default function CorpusExplorer() {
         ) : (
           <div className="stack">
             <div className="row" style={{ gap: 8 }}>
-              {openDoc.jurisdiction ? <span className="badge badge-blue">{openDoc.jurisdiction}</span> : null}
+              {openDoc.jurisdiction ? <span className="badge badge-violet">{openDoc.jurisdiction}</span> : null}
               {openDoc.issuing_authority ? <span className="muted small">{openDoc.issuing_authority}</span> : null}
               {openDoc.source_url ? (
-                <a href={openDoc.source_url} target="_blank" rel="noopener noreferrer">
+                <a href={openDoc.source_url} target="_blank" rel="noopener noreferrer" className="small">
                   Open official source
                 </a>
               ) : null}
@@ -184,10 +234,10 @@ export default function CorpusExplorer() {
         {section ? (
           <div>
             <div className="row-between" style={{ marginBottom: 8 }}>
-              <span className="badge badge-blue">{section.jurisdiction}</span>
+              <span className="badge badge-violet">{section.jurisdiction}</span>
               <VerificationBadge value={section.verification_status} />
             </div>
-            {section.heading ? <h3 style={{ fontSize: 15 }}>{section.heading}</h3> : null}
+            {section.heading ? <h3 style={{ fontSize: 15.5 }}>{section.heading}</h3> : null}
             <div className="modal-quote">
               <blockquote className="quote-block">{section.exact_text}</blockquote>
             </div>
@@ -204,7 +254,7 @@ export default function CorpusExplorer() {
               <span className="badge badge-grey mono">{section.section_id}</span>
             </div>
             {section.source_url ? (
-              <a href={section.source_url} target="_blank" rel="noopener noreferrer">
+              <a href={section.source_url} target="_blank" rel="noopener noreferrer" className="small">
                 Open official source
               </a>
             ) : null}
