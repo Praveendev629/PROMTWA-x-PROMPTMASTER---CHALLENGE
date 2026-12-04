@@ -26,3 +26,16 @@ services:
     # envVars:
     #   - key: LEXFORGE_DATA_DIR
     #     value: /var/data
+
+  - type: web
+    name: lexforge-web
+    runtime: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://promtwa-x-promptmaster-challenge.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

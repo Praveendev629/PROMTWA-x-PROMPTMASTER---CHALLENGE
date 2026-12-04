@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 
+import os
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -97,8 +99,9 @@ if _DIST.is_dir():
     def spa(full_path: str):
         if full_path.startswith("api/"):
             raise HTTPException(status_code=404, detail="Not found")
-        candidate = _DIST / full_path
-        if full_path and candidate.is_file():
+        dist_root = _DIST.resolve()
+        candidate = (_DIST / full_path).resolve()
+        if full_path and candidate.is_file() and dist_root in candidate.parents:
             return FileResponse(str(candidate))
         return FileResponse(str(_DIST / "index.html"))
 
@@ -106,7 +109,8 @@ if _DIST.is_dir():
 def run() -> None:  # pragma: no cover
     import uvicorn
 
-    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=False)
+    port = int(os.environ.get("PORT", "8000"))
+    uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=False)
 
 
 if __name__ == "__main__":  # pragma: no cover
