@@ -134,13 +134,36 @@ export default function Workspace() {
 
       {error ? <ErrorBanner message={error} onRetry={() => void loadAll()} /> : null}
 
-      <div className="tabs" role="tablist" aria-label="Workspace sections">
+      <div
+        className="tabs"
+        role="tablist"
+        aria-label="Workspace sections"
+        onKeyDown={(e) => {
+          const idx = tabs.findIndex((t) => t.key === tab);
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            setTab(tabs[(idx + 1) % tabs.length].key);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            setTab(tabs[(idx - 1 + tabs.length) % tabs.length].key);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            setTab(tabs[0].key);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            setTab(tabs[tabs.length - 1].key);
+          }
+        }}
+      >
         {tabs.map(({ key, label, icon: Icon, count }) => (
           <button
             key={key}
+            id={`ws-tab-${key}`}
             type="button"
             role="tab"
             aria-selected={tab === key}
+            aria-controls={`ws-panel-${key}`}
+            tabIndex={tab === key ? 0 : -1}
             className={tab === key ? 'tab active' : 'tab'}
             onClick={() => setTab(key)}
           >
@@ -151,7 +174,7 @@ export default function Workspace() {
         ))}
       </div>
 
-      <div role="tabpanel">
+      <div role="tabpanel" id={`ws-panel-${tab}`} aria-labelledby={`ws-tab-${tab}`}>
         {tab === 'overview' ? <OverviewTab project={project} runs={runs} onStartAnalyze={() => setTab('analyze')} /> : null}
         {tab === 'documents' ? (
           <DocumentsTab

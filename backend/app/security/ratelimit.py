@@ -1,9 +1,10 @@
 """Rate limiting and security headers middleware."""
 from __future__ import annotations
 
+import hashlib
 import time
 from collections import defaultdict, deque
-from typing import Callable
+from collections.abc import Callable
 
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
@@ -24,7 +25,11 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         if request.url.path.startswith("/api/"):
             auth = request.headers.get("authorization", "")
-            key = auth[-24:] if auth else (request.client.host if request.client else "anon")
+            key = (
+                "token:" + hashlib.sha256(auth.encode("utf-8")).hexdigest()
+                if auth
+                else "ip:" + (request.client.host if request.client else "anon")
+            )
             now = time.monotonic()
             bucket = _buckets[key]
             while bucket and now - bucket[0] > 60.0:
@@ -39,6 +44,16 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "no-referrer")
+        if request.url.path.startswith(
+            (
+                "/api/auth/",
+                "/api/projects",
+                "/api/runs/",
+                "/api/documents/",
+                "/api/verify-claim",
+            )
+        ):
+            response.headers.setdefault("Cache-Control", "no-store")
         response.headers.setdefault(
             "Content-Security-Policy",
             "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "

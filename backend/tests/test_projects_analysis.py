@@ -61,7 +61,7 @@ def test_analyze_and_run_shapes(auth_client: TestClient):
     }
     assert any(c["classification"] == "CONDITIONAL_CONFLICT" for c in detail["conflicts"])
     assert detail["architecture"]["controls"]
-    assert all(l["status"] == "ok" for l in detail["agent_logs"])
+    assert all(log["status"] == "ok" for log in detail["agent_logs"])
     assert all(c["verification_status"] == "VERIFIED_TEXT_AND_SOURCE" for c in detail["claims"])
 
     res = auth_client.post(

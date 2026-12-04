@@ -20,7 +20,7 @@ jobs:
       - name: Type check (pyright baseline via ruff annotations not enforced)
         run: python -c "import app.main"
       - name: Unit & integration tests
-        run: pytest -q
+        run: pytest -q --cov=app --cov-fail-under=80 --cov-report=term-missing
       - name: Static security analysis (bandit)
         run: |
           pip install bandit
@@ -40,7 +40,7 @@ jobs:
       - name: Unit tests
         run: npm test --if-present
       - name: Dependency audit (high+)
-        run: npm audit --audit-level=high || true
+        run: npm audit --audit-level=high
 
   secrets:
     runs-on: ubuntu-latest
@@ -50,7 +50,6 @@ jobs:
       - name: Gitleaks (no history secrets)
         uses: gitleaks/gitleaks-action@v2
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
-        continue-on-error: true
 
   ai-evaluation:
     runs-on: ubuntu-latest

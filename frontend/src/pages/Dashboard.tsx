@@ -184,10 +184,6 @@ export default function Dashboard() {
               key={p.id}
               className="card clickable"
               style={{ display: 'flex', flexDirection: 'column' }}
-              onClick={() => {
-                localStorage.setItem(LAST_PROJECT_KEY, p.id);
-                navigate(`/projects/${p.id}`);
-              }}
             >
               <div className="row-between" style={{ marginBottom: 10 }}>
                 <div className="feature-icon" aria-hidden="true">
@@ -195,7 +191,16 @@ export default function Dashboard() {
                 </div>
                 <ArrowRight size={16} aria-hidden="true" className="faint" />
               </div>
-              <h3 style={{ fontSize: 16, marginBottom: 6 }}>{p.name}</h3>
+              <h3 style={{ fontSize: 16, marginBottom: 6 }}>
+                <Link
+                  to={`/projects/${p.id}`}
+                  className="card-stretched-link"
+                  style={{ color: 'inherit' }}
+                  onClick={() => localStorage.setItem(LAST_PROJECT_KEY, p.id)}
+                >
+                  {p.name}
+                </Link>
+              </h3>
               <p className="muted small" style={{ flex: 1, marginBottom: 14 }}>
                 {p.description}
               </p>
@@ -220,14 +225,9 @@ export default function Dashboard() {
                   {p.created_at ? new Date(p.created_at).toLocaleDateString() : '—'}
                 </span>
               </div>
-              <Link
-                to={`/projects/${p.id}`}
-                className="btn btn-sm"
-                style={{ marginTop: 12, alignSelf: 'flex-start' }}
-                onClick={(e) => e.stopPropagation()}
-              >
+              <span className="btn btn-sm" style={{ marginTop: 12, alignSelf: 'flex-start' }} aria-hidden="true">
                 Open workspace
-              </Link>
+              </span>
             </article>
           ))}
         </div>

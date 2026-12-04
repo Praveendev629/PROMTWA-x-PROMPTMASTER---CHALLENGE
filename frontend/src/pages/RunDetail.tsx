@@ -220,13 +220,38 @@ export default function RunDetail() {
         <ErrorBanner message="This run failed. Check agent logs below and retry the analysis." />
       ) : null}
 
-      <div className="tabs" role="tablist" aria-label="Run result sections">
+      <div
+        className="tabs"
+        role="tablist"
+        aria-label="Run result sections"
+        onKeyDown={(e) => {
+          const enabled = running ? tabs.filter((t) => t.key === 'evidence') : tabs;
+          const idx = enabled.findIndex((t) => t.key === tab);
+          if (idx === -1) return;
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            selectTab(enabled[(idx + 1) % enabled.length].key);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            selectTab(enabled[(idx - 1 + enabled.length) % enabled.length].key);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            selectTab(enabled[0].key);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            selectTab(enabled[enabled.length - 1].key);
+          }
+        }}
+      >
         {tabs.map(({ key, label, icon: Icon, count }) => (
           <button
             key={key}
+            id={`run-tab-${key}`}
             type="button"
             role="tab"
             aria-selected={tab === key}
+            aria-controls={`run-panel-${key}`}
+            tabIndex={tab === key ? 0 : -1}
             className={tab === key ? 'tab active' : 'tab'}
             onClick={() => selectTab(key)}
             disabled={running && key !== 'evidence'}
@@ -238,7 +263,7 @@ export default function RunDetail() {
         ))}
       </div>
 
-      <div role="tabpanel">
+      <div role="tabpanel" id={`run-panel-${tab}`} aria-labelledby={`run-tab-${tab}`}>
         {tab === 'evidence' ? <EvidenceTab run={run} /> : null}
         {tab === 'obligations' ? <ObligationsTab run={run} /> : null}
         {tab === 'claims' ? <ClaimsTab run={run} /> : null}

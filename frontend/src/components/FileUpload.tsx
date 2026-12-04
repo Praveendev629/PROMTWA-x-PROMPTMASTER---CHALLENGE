@@ -44,8 +44,18 @@ export default function FileUpload({ onUpload, label = 'Upload PDF document', hi
       <div className="field" style={{ marginBottom: 0 }}>
         <label htmlFor="file-upload-input">{label}</label>
         <div
+          role="button"
+          tabIndex={busy ? -1 : 0}
+          aria-disabled={busy}
+          aria-label={`${label}. Drop a PDF or press Enter to browse.`}
           className={dragOver ? 'dropzone drag-active' : 'dropzone'}
           onClick={() => !busy && inputRef.current?.click()}
+          onKeyDown={(e) => {
+            if (!busy && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault();
+              inputRef.current?.click();
+            }
+          }}
           onDragOver={(e) => {
             e.preventDefault();
             setDragOver(true);
@@ -67,22 +77,14 @@ export default function FileUpload({ onUpload, label = 'Upload PDF document', hi
             {hint || 'PDF only. Sections are parsed, checksummed and indexed for evidence retrieval.'}
           </div>
           <div style={{ marginTop: 12 }}>
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                inputRef.current?.click();
-              }}
-              disabled={busy}
-            >
+            <span className="btn btn-sm" aria-hidden="true">
               {busy ? <Spinner label="Uploading…" /> : (
                 <>
-                  <UploadCloud size={14} aria-hidden="true" />
+                  <UploadCloud size={14} />
                   Choose PDF
                 </>
               )}
-            </button>
+            </span>
           </div>
         </div>
         <input

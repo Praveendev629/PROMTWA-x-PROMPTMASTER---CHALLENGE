@@ -56,12 +56,12 @@ def retrieve_sections(
     jurisdictions: list[str],
     limit_per_jurisdiction: int = 5,
 ) -> list[dict[str, Any]]:
+    if not jurisdictions:
+        return []
     themes = detect_themes(feature_description)
-    placeholders = ",".join("?" for _ in jurisdictions) or "''"
-    rows = db.query(
-        f"SELECT * FROM sections WHERE jurisdiction IN ({placeholders}) AND superseded_by IS NULL",
-        jurisdictions,
-    )
+    allowed = set(jurisdictions)
+    all_rows = db.query("SELECT * FROM sections WHERE superseded_by IS NULL")
+    rows = [row for row in all_rows if row.get("jurisdiction") in allowed]
     for row in rows:
         row["section_id"] = row["section_key"]
     by_jurisdiction: dict[str, list[tuple[float, dict[str, Any]]]] = {}
@@ -70,7 +70,7 @@ def retrieve_sections(
         by_jurisdiction.setdefault(row["jurisdiction"], []).append((s, row))
 
     selected: list[dict[str, Any]] = []
-    for jur, scored in by_jurisdiction.items():
+    for _jur, scored in by_jurisdiction.items():
         scored.sort(key=lambda pair: pair[0], reverse=True)
         picked = [row for sc, row in scored if sc > 0][:limit_per_jurisdiction]
         if not picked:

@@ -40,6 +40,9 @@ export default function AppLayout({ title }: { title?: string }) {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       {menuOpen ? <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} /> : null}
       <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} onLogout={logout} />
       <div className="app-main">
@@ -49,7 +52,7 @@ export default function AppLayout({ title }: { title?: string }) {
           onHamburger={() => setMenuOpen(true)}
           onLogout={logout}
         />
-        <main className="app-content">
+        <main id="main-content" className="app-content" tabIndex={-1}>
           <Outlet />
         </main>
       </div>

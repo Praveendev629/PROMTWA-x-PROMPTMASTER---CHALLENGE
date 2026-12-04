@@ -59,6 +59,9 @@ const steps = [
 export default function Landing() {
   return (
     <div className="landing-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <nav className="landing-nav" aria-label="Main">
         <Link to="/" aria-label="LexForge home">
           <BrandLogo variant="lockup" size="md" />
@@ -73,6 +76,7 @@ export default function Landing() {
         </span>
       </nav>
 
+      <main id="main-content" tabIndex={-1}>
       <section className="hero">
         <div className="hero-inner">
           <div className="hero-copy">
@@ -192,6 +196,7 @@ export default function Landing() {
           ))}
         </div>
       </section>
+      </main>
 
       <footer className="landing-footer">
         <div className="landing-footer-inner">

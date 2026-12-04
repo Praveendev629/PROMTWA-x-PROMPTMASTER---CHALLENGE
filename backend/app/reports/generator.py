@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import html
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 DISCLAIMER = (
@@ -24,7 +24,7 @@ def _ul(items: list[Any]) -> str:
 
 
 def build_report(run: dict[str, Any], project: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
-    generated_at = datetime.now(timezone.utc).isoformat()
+    generated_at = datetime.now(UTC).isoformat()
     sections: list[dict[str, str]] = []
     jurs = ", ".join(run.get("jurisdictions") or [])
 

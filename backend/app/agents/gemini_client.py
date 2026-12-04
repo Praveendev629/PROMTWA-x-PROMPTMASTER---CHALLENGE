@@ -7,9 +7,9 @@ invents citations because it may only select from provided candidates.
 from __future__ import annotations
 
 import json
-import urllib.error
-import urllib.request
 from typing import Any
+
+import httpx
 
 from .. import config
 
@@ -35,18 +35,15 @@ def generate_json(system: str, user: str, temperature: float = 0.1) -> dict[str,
         },
     }
     url = ENDPOINT.format(model=config.GEMINI_MODEL, key=config.GEMINI_API_KEY)
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
+    if not url.startswith("https://"):
+        return None
     try:
-        with urllib.request.urlopen(req, timeout=config.GEMINI_TIMEOUT_S) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
+        resp = httpx.post(url, json=payload, timeout=config.GEMINI_TIMEOUT_S)
+        resp.raise_for_status()
+        body = resp.json()
         text = body["candidates"][0]["content"]["parts"][0]["text"]
         return json.loads(text)
-    except (urllib.error.URLError, KeyError, IndexError, json.JSONDecodeError, TimeoutError):
+    except (httpx.HTTPError, KeyError, IndexError, json.JSONDecodeError, ValueError):
         return None
 
 

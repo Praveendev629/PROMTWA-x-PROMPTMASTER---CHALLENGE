@@ -3,11 +3,11 @@ from __future__ import annotations
 
 import re
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from ..database import db
-from ..security.auth import create_token, get_current_user, hash_password, verify_password
+from ..security.auth import CurrentUser, create_token, hash_password, verify_password
 from .helpers import ok
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -58,5 +58,5 @@ def login(payload: LoginIn):
 
 
 @router.get("/me")
-def me(user: dict = Depends(get_current_user)):
+def me(user: CurrentUser):
     return ok({"user": _public_user(user)})

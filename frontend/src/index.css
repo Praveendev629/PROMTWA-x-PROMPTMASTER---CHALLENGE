@@ -8,8 +8,8 @@
   --border: #282830;
   --border-strong: #3c3c46;
   --text: #f4f4f6;
-  --text-dim: #b0b0ba;
-  --text-faint: #787884;
+  --text-dim: #b4b4bf;
+  --text-faint: #9393a2;
 
   --surface: #f7f8fa;
   --surface-border: #d8dde7;
@@ -91,6 +91,37 @@ a {
   transition: color 0.15s ease;
 }
 a:hover { color: var(--red-ink); text-decoration: underline; }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 200;
+  padding: 9px 14px;
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+}
+.skip-link:focus {
+  left: 12px;
+  text-decoration: none;
+}
+
+.card-stretched-link {
+  position: static;
+}
+.card-stretched-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.card-secondary-action {
+  position: relative;
+  z-index: 2;
+}
 
 :focus-visible {
   outline: 2px solid var(--purple);

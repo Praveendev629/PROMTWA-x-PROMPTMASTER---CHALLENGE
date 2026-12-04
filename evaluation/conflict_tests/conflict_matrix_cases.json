@@ -1,0 +1,20 @@
+{
+  "suite": "conflict_matrix",
+  "description": "Cross-jurisdictional conflict classification benchmark cases.",
+  "cases": [
+    {
+      "id": "CONF-001",
+      "feature": "Global banking service storing Indian customer records locally while EU security auditors require cross-border access and 72-hour GDPR breach notification.",
+      "jurisdictions": ["IN", "EU"],
+      "expected_classifications": ["CONDITIONAL_CONFLICT"],
+      "min_conflicts": 1
+    },
+    {
+      "id": "CONF-002",
+      "feature": "Consumer commerce platform supporting account deletion and erasure requests across California and the European Union while retaining security audit logs.",
+      "jurisdictions": ["EU", "US-CA"],
+      "min_conflicts": 1,
+      "must_reference_jurisdictions": ["EU", "US-CA"]
+    }
+  ]
+}

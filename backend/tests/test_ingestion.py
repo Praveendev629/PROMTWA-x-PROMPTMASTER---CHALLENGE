@@ -7,9 +7,10 @@ from tests.conftest import FEATURE
 
 
 def _make_pdf(text: str) -> bytes:
+    from io import BytesIO
+
     from reportlab.lib.pagesizes import letter
     from reportlab.pdfgen import canvas
-    from io import BytesIO
 
     buf = BytesIO()
     c = canvas.Canvas(buf, pagesize=letter)

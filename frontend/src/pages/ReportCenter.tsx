@@ -7,6 +7,7 @@ import ErrorBanner from '../components/ErrorBanner';
 import Spinner from '../components/Spinner';
 import EmptyState from '../components/EmptyState';
 import { StatusBadge } from '../components/StatusBadge';
+import { sanitizeReportHtml } from '../utils/sanitizeHtml';
 
 interface Props {
   runId: string;
@@ -111,7 +112,7 @@ export default function ReportCenter({ runId, projectId }: Props) {
                   <h2 style={{ fontSize: 18 }}>{s.heading}</h2>
                   <div
                     className="report-html"
-                    dangerouslySetInnerHTML={{ __html: s.html }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeReportHtml(s.html) }}
                   />
                 </section>
               ))

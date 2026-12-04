@@ -33,7 +33,7 @@ require remote access…", jurisdictions **India + the EU**).
 One-server mode: `cd frontend && npm run build` then start only the backend and open
 http://localhost:8000.
 
-**Tests:** `cd backend && python -m pytest -q` (30 passed) · `cd frontend && npm test` (5 passed) · `npm run build` (tsc strict + vite).
+**Tests:** `cd backend && python -m pytest -q` · `cd frontend && npm test` · `npm run build` (TypeScript strict + Vite production build).
 
 **Optional Gemini:** set `GEMINI_API_KEY` (see `.env.example`) — Settings shows the active mode.
 

@@ -1,7 +1,7 @@
 """Analysis, verification, amendment, report and corpus routes."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
@@ -10,7 +10,7 @@ from ..amendments.simulator import inject_amendment, list_amendments
 from ..citations.verifier import verify_claim
 from ..database import db, seed
 from ..reports.generator import build_report, render_pdf, render_standalone_html
-from ..security.auth import get_current_user
+from ..security.auth import CurrentUser
 from .helpers import ok
 from .project_routes import _owned_project
 
@@ -61,7 +61,7 @@ def _load_run(run_id: str, user: dict) -> tuple[dict, dict, dict]:
 
 
 @router.post("/projects/{project_id}/analyze")
-def analyze(project_id: str, payload: AnalyzeIn, user: dict = Depends(get_current_user)):
+def analyze(project_id: str, payload: AnalyzeIn, user: CurrentUser):
     _owned_project(project_id, user)
     jurs = [j.strip() for j in payload.jurisdictions if j.strip() in VALID_JURISDICTIONS]
     if not jurs:
@@ -102,7 +102,7 @@ def analyze(project_id: str, payload: AnalyzeIn, user: dict = Depends(get_curren
 
 
 @router.get("/projects/{project_id}/runs")
-def list_runs(project_id: str, user: dict = Depends(get_current_user)):
+def list_runs(project_id: str, user: CurrentUser):
     _owned_project(project_id, user)
     rows = db.query("SELECT * FROM runs WHERE project_id = ? ORDER BY created_at DESC", (project_id,))
     out = []
@@ -116,7 +116,7 @@ def list_runs(project_id: str, user: dict = Depends(get_current_user)):
 
 
 @router.get("/runs/{run_id}")
-def get_run(run_id: str, user: dict = Depends(get_current_user)):
+def get_run(run_id: str, user: CurrentUser):
     row, _project, result = _load_run(run_id, user)
     logs = db.query(
         "SELECT agent, status, started_ms, duration_ms, summary FROM agent_logs WHERE run_id = ? ORDER BY id",
@@ -144,7 +144,7 @@ def get_run(run_id: str, user: dict = Depends(get_current_user)):
 
 
 @router.post("/verify-claim")
-def verify(payload: VerifyIn, user: dict = Depends(get_current_user)):
+def verify(payload: VerifyIn, user: CurrentUser):
     verdict = verify_claim(
         claim_text=payload.claim_text,
         section_key=payload.section_id,
@@ -155,7 +155,7 @@ def verify(payload: VerifyIn, user: dict = Depends(get_current_user)):
 
 
 @router.post("/runs/{run_id}/amendments")
-def amend(run_id: str, payload: AmendmentIn, user: dict = Depends(get_current_user)):
+def amend(run_id: str, payload: AmendmentIn, user: CurrentUser):
     _load_run(run_id, user)
     try:
         result = inject_amendment(
@@ -169,7 +169,7 @@ def amend(run_id: str, payload: AmendmentIn, user: dict = Depends(get_current_us
 
 
 @router.get("/projects/{project_id}/amendments")
-def amendments(project_id: str, user: dict = Depends(get_current_user)):
+def amendments(project_id: str, user: CurrentUser):
     _owned_project(project_id, user)
     return ok({"amendments": list_amendments(project_id)})
 
@@ -182,12 +182,12 @@ def _report_for(run_id: str, user: dict) -> dict:
 
 
 @router.get("/runs/{run_id}/report")
-def report_json(run_id: str, user: dict = Depends(get_current_user)):
+def report_json(run_id: str, user: CurrentUser):
     return ok({"report": _report_for(run_id, user)})
 
 
 @router.get("/runs/{run_id}/report.html")
-def report_html(run_id: str, user: dict = Depends(get_current_user)):
+def report_html(run_id: str, user: CurrentUser):
     report = _report_for(run_id, user)
     return Response(
         content=render_standalone_html(report),
@@ -197,7 +197,7 @@ def report_html(run_id: str, user: dict = Depends(get_current_user)):
 
 
 @router.get("/runs/{run_id}/report.pdf")
-def report_pdf(run_id: str, user: dict = Depends(get_current_user)):
+def report_pdf(run_id: str, user: CurrentUser):
     report = _report_for(run_id, user)
     pdf = render_pdf(report)
     return Response(
@@ -208,12 +208,14 @@ def report_pdf(run_id: str, user: dict = Depends(get_current_user)):
 
 
 @router.get("/corpus")
-def corpus(user: dict = Depends(get_current_user)):
+def corpus(response: Response, user: CurrentUser):
+    response.headers["Cache-Control"] = "private, max-age=300"
     return ok({"documents": seed.corpus_documents(with_sections=False)})
 
 
 @router.get("/corpus/{doc_id}")
-def corpus_document(doc_id: str, user: dict = Depends(get_current_user)):
+def corpus_document(doc_id: str, response: Response, user: CurrentUser):
+    response.headers["Cache-Control"] = "private, max-age=300"
     row = db.query_one("SELECT id FROM documents WHERE id = ? AND is_corpus = 1", (doc_id,))
     if not row:
         raise HTTPException(status_code=404, detail="Corpus document not found")

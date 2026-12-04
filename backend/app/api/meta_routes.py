@@ -1,22 +1,23 @@
 """Health, settings and misc metadata routes."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Response
 
 from .. import config
-from ..security.auth import get_current_user
+from ..security.auth import CurrentUser
 from .helpers import ok
 
 router = APIRouter(prefix="/api", tags=["meta"])
 
 
 @router.get("/health")
-def health():
+def health(response: Response):
+    response.headers["Cache-Control"] = "no-store"
     return ok({"status": "ok", "mode": config.ai_mode(), "version": config.VERSION})
 
 
 @router.get("/settings")
-def settings(user: dict = Depends(get_current_user)):
+def settings(user: CurrentUser):
     return ok(
         {
             "settings": {

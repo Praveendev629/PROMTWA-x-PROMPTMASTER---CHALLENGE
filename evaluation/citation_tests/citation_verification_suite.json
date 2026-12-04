@@ -1,0 +1,34 @@
+{
+  "suite": "citation_verification",
+  "description": "Deterministic citation verification cases covering valid quotes, fabricated quotes, wrong sources, and invalid section IDs across IN, EU, and US-CA.",
+  "cases": [
+    {
+      "id": "CIT-001",
+      "claim_text": "A consumer has the right to request deletion of personal information collected from the consumer.",
+      "section_id": "US-CA-CIV-1798.105-V1",
+      "exact_quote": "A consumer shall have the right to request that a business delete any personal information about the consumer which the business has collected from the consumer.",
+      "expected_status": "VERIFIED_TEXT_AND_SOURCE"
+    },
+    {
+      "id": "CIT-002",
+      "claim_text": "Data Fiduciary must protect personal data in its possession or under its control with reasonable security safeguards.",
+      "section_id": "IN-DPDP-SECTION-008-V1",
+      "exact_quote": "protect personal data in its possession or under its control, including in respect of any processing undertaken by it or on its behalf by a Data Processor, by taking reasonable security safeguards to prevent personal data breach.",
+      "expected_status": "VERIFIED_TEXT_AND_SOURCE"
+    },
+    {
+      "id": "CIT-003",
+      "claim_text": "CCPA mandates immediate 12-hour reporting to European authorities.",
+      "section_id": "US-CA-CIV-1798.150-V1",
+      "exact_quote": "Every business must notify European authorities within 12 hours of any incident.",
+      "expected_status": "QUOTATION_MISMATCH"
+    },
+    {
+      "id": "CIT-004",
+      "claim_text": "Non-existent DPDP section 999 requires biometric storage.",
+      "section_id": "IN-DPDP-SECTION-999-V1",
+      "exact_quote": "biometric storage is mandatory",
+      "expected_status": "INVALID_SECTION"
+    }
+  ]
+}

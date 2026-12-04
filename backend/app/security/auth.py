@@ -10,8 +10,9 @@ import base64
 import hashlib
 import hmac
 import json
+import secrets
 import time
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import Depends, Header, HTTPException
 
@@ -22,7 +23,7 @@ _ITERATIONS = 260_000
 
 
 def hash_password(password: str) -> str:
-    salt = __import__("secrets").token_bytes(16)
+    salt = secrets.token_bytes(16)
     dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, _ITERATIONS)
     return f"pbkdf2${_ITERATIONS}${salt.hex()}${dk.hex()}"
 
@@ -84,7 +85,10 @@ def get_current_user(authorization: str | None = Header(default=None)) -> dict[s
     return user
 
 
-def require_admin(user: dict = Depends(get_current_user)) -> dict[str, Any]:
+CurrentUser = Annotated[dict[str, Any], Depends(get_current_user)]
+
+
+def require_admin(user: CurrentUser) -> dict[str, Any]:
     if user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Admin privileges required")
     return user

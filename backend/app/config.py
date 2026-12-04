@@ -1,6 +1,7 @@
 """Application configuration loaded from environment variables."""
 from __future__ import annotations
 
+import contextlib
 import os
 import secrets
 from pathlib import Path
@@ -44,10 +45,8 @@ def _load_secret() -> str:
         return secret_file.read_text(encoding="utf-8").strip()
     secret = secrets.token_urlsafe(48)
     secret_file.write_text(secret, encoding="utf-8")
-    try:
+    with contextlib.suppress(OSError):
         os.chmod(secret_file, 0o600)
-    except OSError:
-        pass
     return secret
 
 

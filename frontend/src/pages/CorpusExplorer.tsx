@@ -122,7 +122,6 @@ export default function CorpusExplorer() {
               key={d.id}
               className="card clickable"
               style={{ display: 'flex', flexDirection: 'column' }}
-              onClick={() => void openDocument(d.id)}
             >
               <div className="row-between" style={{ marginBottom: 10 }}>
                 <div className="feature-icon" aria-hidden="true">
@@ -130,7 +129,24 @@ export default function CorpusExplorer() {
                 </div>
                 <span className="badge badge-violet">{d.jurisdiction || '—'}</span>
               </div>
-              <h3 style={{ fontSize: 15.5, marginBottom: 6 }}>{d.title}</h3>
+              <h3 style={{ fontSize: 15.5, marginBottom: 6 }}>
+                <button
+                  type="button"
+                  className="card-stretched-link"
+                  onClick={() => void openDocument(d.id)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    color: 'inherit',
+                    font: 'inherit',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {d.title}
+                </button>
+              </h3>
               <p className="muted small" style={{ flex: 1, marginBottom: 14 }}>
                 {d.issuing_authority || 'Issuing authority not specified'}
               </p>
@@ -146,9 +162,8 @@ export default function CorpusExplorer() {
                     href={d.source_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="small row"
+                    className="small row card-secondary-action"
                     style={{ gap: 4 }}
-                    onClick={(e) => e.stopPropagation()}
                   >
                     Source <ExternalLink size={12} aria-hidden="true" />
                   </a>

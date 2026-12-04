@@ -10,7 +10,7 @@ import json
 import sqlite3
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from .. import config
@@ -123,7 +123,7 @@ CREATE INDEX IF NOT EXISTS idx_documents_corpus ON documents(is_corpus);
 
 
 def utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def new_id(prefix: str) -> str:
@@ -137,6 +137,11 @@ def get_conn() -> sqlite3.Connection:
         _conn = sqlite3.connect(str(config.DB_PATH), check_same_thread=False)
         _conn.row_factory = sqlite3.Row
         _conn.execute("PRAGMA foreign_keys = ON")
+        _conn.execute("PRAGMA journal_mode = WAL")
+        _conn.execute("PRAGMA synchronous = NORMAL")
+        _conn.execute("PRAGMA busy_timeout = 5000")
+        _conn.execute("PRAGMA temp_store = MEMORY")
+        _conn.execute("PRAGMA cache_size = -20000")
         _conn.executescript(SCHEMA)
         _conn.commit()
     return _conn

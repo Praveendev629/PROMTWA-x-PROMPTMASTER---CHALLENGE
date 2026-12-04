@@ -49,6 +49,9 @@ export default function Login() {
 
   return (
     <div className="auth-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <aside className="auth-aside" aria-label="LexForge overview">
         <div>
           <Link to="/" aria-label="Back to LexForge home">
@@ -81,7 +84,7 @@ export default function Login() {
         </p>
       </aside>
 
-      <div className="auth-wrap">
+      <main id="main-content" className="auth-wrap" tabIndex={-1}>
         <div className="auth-card">
           <div className="auth-brand">
             <BrandLogo variant="lockup" size="md" />
@@ -159,7 +162,7 @@ export default function Login() {
             <Link to="/">Back to home</Link>
           </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

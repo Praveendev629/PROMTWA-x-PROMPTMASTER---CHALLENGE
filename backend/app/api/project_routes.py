@@ -1,13 +1,15 @@
 """Project and document routes (ownership enforced server-side)."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from typing import Annotated
+
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from .. import config
 from ..database import db
 from ..ingestion.pdf_extractor import IngestionError, get_document, store_uploaded_document
-from ..security.auth import get_current_user
+from ..security.auth import CurrentUser
 from .helpers import ok
 
 router = APIRouter(prefix="/api", tags=["projects"])
@@ -43,7 +45,7 @@ def _project_summary(row: dict) -> dict:
 
 
 @router.get("/projects")
-def list_projects(user: dict = Depends(get_current_user)):
+def list_projects(user: CurrentUser):
     rows = db.query(
         "SELECT * FROM projects WHERE user_id = ? ORDER BY created_at DESC", (user["id"],)
     )
@@ -51,7 +53,7 @@ def list_projects(user: dict = Depends(get_current_user)):
 
 
 @router.post("/projects")
-def create_project(payload: ProjectIn, user: dict = Depends(get_current_user)):
+def create_project(payload: ProjectIn, user: CurrentUser):
     name = payload.name.strip()
     if not name:
         raise HTTPException(status_code=422, detail="Project name is required")
@@ -65,13 +67,13 @@ def create_project(payload: ProjectIn, user: dict = Depends(get_current_user)):
 
 
 @router.get("/projects/{project_id}")
-def get_project(project_id: str, user: dict = Depends(get_current_user)):
+def get_project(project_id: str, user: CurrentUser):
     row = _owned_project(project_id, user)
     return ok({"project": _project_summary(row)})
 
 
 @router.delete("/projects/{project_id}")
-def delete_project(project_id: str, user: dict = Depends(get_current_user)):
+def delete_project(project_id: str, user: CurrentUser):
     row = _owned_project(project_id, user)
     for run in db.query("SELECT id FROM runs WHERE project_id = ?", (row["id"],)):
         db.execute("DELETE FROM agent_logs WHERE run_id = ?", (run["id"],))
@@ -85,7 +87,7 @@ def delete_project(project_id: str, user: dict = Depends(get_current_user)):
 
 
 @router.get("/projects/{project_id}/documents")
-def list_documents(project_id: str, user: dict = Depends(get_current_user)):
+def list_documents(project_id: str, user: CurrentUser):
     _owned_project(project_id, user)
     rows = db.query(
         "SELECT id, title, jurisdiction, document_type, checksum, extraction_status, "
@@ -103,8 +105,8 @@ def list_documents(project_id: str, user: dict = Depends(get_current_user)):
 @router.post("/projects/{project_id}/documents")
 async def upload_document(
     project_id: str,
-    file: UploadFile = File(...),
-    user: dict = Depends(get_current_user),
+    file: Annotated[UploadFile, File(...)],
+    user: CurrentUser,
 ):
     _owned_project(project_id, user)
     if not (file.filename or "").lower().endswith(".pdf"):
@@ -120,7 +122,7 @@ async def upload_document(
 
 
 @router.get("/documents/{doc_id}")
-def document_detail(doc_id: str, user: dict = Depends(get_current_user)):
+def document_detail(doc_id: str, user: CurrentUser):
     doc = get_document(doc_id)
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
