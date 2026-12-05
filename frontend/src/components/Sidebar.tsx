@@ -7,8 +7,10 @@ import {
   Settings as SettingsIcon,
   LogOut,
   Scale,
+  Download,
 } from 'lucide-react';
 import { clearToken } from '../services/api';
+import { usePwaInstall } from '../hooks/usePwaInstall';
 import BrandLogo from './BrandLogo';
 
 const LAST_PROJECT_KEY = 'lexforge_last_project';
@@ -29,6 +31,7 @@ const links = [
 export default function Sidebar({ open, onNavigate, onLogout }: SidebarProps) {
   const navigate = useNavigate();
   const lastProject = localStorage.getItem(LAST_PROJECT_KEY);
+  const { canInstall, install } = usePwaInstall();
 
   function goProject() {
     navigate(lastProject ? `/projects/${lastProject}` : '/dashboard');
@@ -88,6 +91,17 @@ export default function Sidebar({ open, onNavigate, onLogout }: SidebarProps) {
       </nav>
 
       <div className="sidebar-footer">
+        {canInstall ? (
+          <button
+            type="button"
+            className="btn btn-violet btn-sm"
+            onClick={() => void install()}
+            style={{ justifyContent: 'flex-start' }}
+          >
+            <Download size={14} aria-hidden="true" />
+            Install app
+          </button>
+        ) : null}
         <a
           href="/#disclaimer"
           onClick={onNavigate}

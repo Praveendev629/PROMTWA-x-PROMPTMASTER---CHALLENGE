@@ -15,19 +15,24 @@ const FOCUSABLE_SELECTOR =
 export default function Modal({ open, title, onClose, children, wide }: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const dialog = dialogRef.current;
     if (dialog) {
-      const first = dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      const initialField = dialog.querySelector<HTMLElement>(
+        'input:not([disabled]), textarea:not([disabled]), select:not([disabled])',
+      );
+      const first = initialField || dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
       (first || dialog).focus();
     }
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key === 'Tab' && dialog) {
@@ -50,7 +55,7 @@ export default function Modal({ open, title, onClose, children, wide }: ModalPro
       document.removeEventListener('keydown', onKey);
       previousFocus?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
